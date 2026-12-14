@@ -83,10 +83,21 @@
   CUP.pickSeason = function(rounds, cfg){
     const fromUrl = Number(new URLSearchParams(location.search).get('sesong'));
     if(fromUrl) return fromUrl;
+    return Number(cfg?.sesong) || new Date().getFullYear();
+  };
+
+  // Arkivknapp: lenker til tidligere sesonger (?sesong=ÅÅÅÅ), og tilbake til inneværende.
+  CUP.archiveHtml = function(rounds, cfg, active){
     const current = Number(cfg?.sesong) || new Date().getFullYear();
-    const years = new Set((rounds || []).map(yearOf).filter(Boolean));
-    if(years.has(current) || !years.size) return current;
-    return Math.max(...years);
+    const past = CUP.seasonYears(rounds, cfg).filter(y => y < current);
+    const base = location.pathname.split('/').pop() || 'index.html';
+    const keep = new URLSearchParams(location.search);
+    const url = y => { const q = new URLSearchParams(keep); if(y === current) q.delete('sesong'); else q.set('sesong', y); const qs = q.toString(); return base + (qs ? '?' + qs : ''); };
+    const items = past.length
+      ? past.map(y => `<a href="${url(y)}"${y === active ? ' aria-current="true"' : ''}>Sesong ${y}</a>`).join('')
+      : '<span class="cup-archive__empty">Ingen tidligere sesonger ennå</span>';
+    const back = active !== current ? `<a class="cup-archive__back" href="${url(current)}">← Til sesong ${current}</a>` : '';
+    return `${back}<details class="cup-archive"><summary>Arkiv</summary><div class="cup-archive__menu">${items}</div></details>`;
   };
 
   CUP.daysUntil = function(isoDate){

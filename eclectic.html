@@ -215,7 +215,7 @@
           <h1>Eclectic – Solnør GK</h1>
           <p>Din beste score på hvert hull i løpet av sesongen, satt sammen til én drømmerunde.</p>
         </div>
-        <div class="seasons" id="seasons" role="group" aria-label="Velg sesong"></div>
+        <div class="cup-archive-wrap" id="seasons"></div>
       </div>
       <div class="top-inner">
         <details class="how">
@@ -578,15 +578,14 @@
     let ALL = [], CFG = null, SEASON = null;
 
     function renderSeasonChips(){
-      const years = CUP.seasonYears(ALL, CFG);
-      $('seasons').innerHTML = years.map(y => `<button type="button" data-year="${y}" aria-pressed="${y === SEASON}">${y}</button>`).join('');
+      $('seasons').innerHTML = CUP.archiveHtml(ALL, CFG, SEASON);
     }
 
     function render(){
       const rounds = ALL.filter(r => CUP.yearOf(r) === SEASON);
       const { qualified, validRoundCount, chasing } = buildEclecticRows(rounds);
       const best = qualified.length ? fieldBest(qualified) : {};
-      $('tableSub').textContent = `Sesong ${SEASON} · par ${COURSE_PAR} · ${qualified.length} kvalifiserte`;
+      $('tableSub').textContent = `${SEASON < Number(CFG?.sesong) ? 'Arkiv · ' : ''}Sesong ${SEASON} · par ${COURSE_PAR} · ${qualified.length} kvalifiserte`;
       renderSeasonChips();
       renderStats(qualified, validRoundCount, chasing, best);
       renderTable(qualified, best);
@@ -595,12 +594,6 @@
       renderChasing(chasing);
     }
 
-    $('seasons').addEventListener('click', e => {
-      const b = e.target.closest('[data-year]');
-      if(!b) return;
-      SEASON = Number(b.dataset.year);
-      render();
-    });
 
     async function init(){
       const [cfg, { data, error }] = await Promise.all([

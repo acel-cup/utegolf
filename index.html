@@ -331,7 +331,7 @@
     <div class="hero-band">
       <div class="hero-band__left">
         <div class="hero-band__title" id="seasonTitle">Sesong</div>
-        <div class="seasons" id="seasonChips" role="group" aria-label="Velg sesong"></div>
+        <div class="cup-archive-wrap" id="seasonChips"></div>
       </div>
       <div class="hero-band__facts" id="seasonFacts">Laster resultater …</div>
     </div>
@@ -638,9 +638,8 @@
 
     function renderHeader(rounds, players, events){
       const finished = CFG && SEASON < Number(CFG.sesong);
-      $('seasonTitle').textContent = finished ? `Sluttresultat ${SEASON}` : `Sesong ${SEASON}`;
-      $('seasonChips').innerHTML = CUP.seasonYears(RAW_ROUNDS, CFG)
-        .map(y => `<button type="button" data-year="${y}" aria-pressed="${y === SEASON}">${y}</button>`).join('');
+      $('seasonTitle').textContent = finished ? `Arkiv · sesong ${SEASON}` : `Sesong ${SEASON}`;
+      $('seasonChips').innerHTML = CUP.archiveHtml(RAW_ROUNDS, CFG, SEASON);
       const activePlayers = new Set(rounds.map(r => r.player_id)).size;
       $('seasonFacts').innerHTML = `
         <span><b>${rounds.length}</b> runder</span>
@@ -867,7 +866,7 @@
       const seasonStart = CFG?.sesongstart ? CUP.daysUntil(CFG.sesongstart) : null;
       const anyOpen = courses.some(c => c.days !== null && c.days <= 0);
 
-      if(!courses.length || (anyOpen && !(seasonStart > 0))){ box.hidden = true; return; }
+      if(!courses.length || SEASON !== Number(CFG?.sesong) || (anyOpen && !(seasonStart > 0))){ box.hidden = true; return; }
 
       const next = upcoming[0];
       const statusWord = c => c.status === 'bekreftet' ? '' : ' (estimert)';
@@ -936,13 +935,6 @@
       renderMonth();
       renderStats(ALL_ROUNDS, getSeasonLeaderboard(ALL_ROUNDS), flattenHoleEvents(ALL_ROUNDS));
     });
-    $('seasonChips').addEventListener('click', e => {
-      const b = e.target.closest('[data-year]');
-      if(!b) return;
-      SEASON = Number(b.dataset.year);
-      applySeason();
-      renderAll();
-    });
     $('monthMore').addEventListener('click', () => { ui.monthExpanded = !ui.monthExpanded; renderMonth(); });
     $('seasonMore').addEventListener('click', () => { ui.seasonExpanded = !ui.seasonExpanded; renderSeason(getSeasonLeaderboard(ALL_ROUNDS)); });
     $('latestMore').addEventListener('click', () => { ui.latestShown += 10; renderLatest(ALL_ROUNDS); });
@@ -957,7 +949,11 @@
 
       if(roundsError) console.error('Kunne ikke hente runder:', roundsError);
       if(playersError) console.error('Kunne ikke hente spillere:', playersError);
-      $('loadError').hidden = !(roundsError && playersError);
+      const loadErr = roundsError || playersError;
+      if(loadErr){
+        $('loadError').textContent = `Klarte ikke å hente resultater fra databasen (${loadErr.message || loadErr.code || 'ukjent feil'}). Prøv å laste siden på nytt.`;
+      }
+      $('loadError').hidden = !loadErr;
 
       RAW_ROUNDS = rounds || [];
       ALL_PLAYERS = players || [];
