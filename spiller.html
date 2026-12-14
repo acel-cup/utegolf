@@ -353,25 +353,37 @@
       }
     }
   </style>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/icon-180.png">
+  <link rel="icon" type="image/png" href="assets/icon-192.png">
+  <meta name="theme-color" content="#163949">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="ACEL CUP">
+  <link rel="stylesheet" href="assets/cup.css">
+  <script src="assets/cup.js" defer></script>
 </head>
 <body>
-  <nav class="container-fluid">
-    <ul>
-      <li>
-        <strong class="font-normal">
-          <span style="color:#E30613">ACEL</span>
-          <span style="color:#020A3A">CUP</span>
-        </strong>
-      </li>
-    </ul>
-    <ul>
-      <li><a href="index.html">Leaderboard</a></li>
-      <li><a href="eclectic.html">Eclectic</a></li>
-      <li><a href="register.html">Registrer Runde</a></li>
-      <li><a href="faq.html">FAQ</a></li>
-      <li><a href="admin.html">Admin</a></li>
-      <li><a href="register.html#auth" role="button">Logg inn</a></li>
-    </ul>
+  <header class="cup-header">
+    <div class="cup-header__inner">
+      <a class="cup-logo" href="index.html" aria-label="ACEL CUP – forsiden"><span class="cup-logo__acel">ACEL</span><span class="cup-logo__cup">CUP</span></a>
+      <nav class="cup-links" aria-label="Hovedmeny">
+        <a href="index.html" data-page="index">Leaderboard</a>
+        <a href="eclectic.html" data-page="eclectic">Eclectic</a>
+        <a href="regler.html" data-page="regler">Regler</a>
+        <a href="faq.html" data-page="faq">FAQ</a>
+      </nav>
+      <div class="cup-actions">
+        <a class="cup-account" href="register.html#auth" data-auth-link data-auth-label>Logg inn</a>
+        <a class="cup-cta" href="register.html" data-page="register">+ Registrer runde</a>
+      </div>
+    </div>
+  </header>
+  <nav class="cup-tabbar" aria-label="Snarveier">
+    <a href="index.html" data-page="index"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Tabell</a>
+    <a href="eclectic.html" data-page="eclectic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Eclectic</a>
+    <a href="register.html" class="cup-tabbar__main" data-page="register"><span>+</span>Registrer</a>
+    <a href="faq.html" data-page="faq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg>Hjelp</a>
+    <a href="register.html#auth" data-auth-link><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span data-auth-label>Logg inn</span></a>
   </nav>
 
   <main class="container">
@@ -468,12 +480,16 @@
       </div>
     </section>
   </main>
-
-  <div class="footer-band">
-    <a href="regler.html">Regler</a> |
-    <a href="kontakt.html">Kontakt</a> |
-    <a href="personvern.html">Personvern</a>
-  </div>
+  <footer class="cup-footer">
+    <nav aria-label="Bunnmeny">
+      <a href="regler.html">Regler</a>
+      <a href="faq.html">FAQ</a>
+      <a href="kontakt.html">Kontakt</a>
+      <a href="personvern.html">Personvern</a>
+      <a href="admin.html">Admin</a>
+    </nav>
+    <small>ACEL CUP · golfserien for ACEL</small>
+  </footer>
 
   <script>
     const SUPABASE_URL = 'https://geduwhzlwdphouslxhsd.supabase.co';

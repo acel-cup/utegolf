@@ -2,8 +2,8 @@
 <html lang="no">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ACEL CUP – Registrer Runde</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ACEL CUP – Registrer runde</title>
 
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@1/css/pico.min.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -18,363 +18,383 @@
 
   <style>
     :root{
-      --nav:#163949;
-      --nav2:#224b5d;
       --green:#173f31;
-      --green2:#245746;
+      --green2:#1f5d47;
       --gold:#c7a35b;
-      --paper:#f5f0e4;
-      --paper2:#fbf8f1;
-      --line:#d7c59f;
+      --gold-soft:#f0d8a2;
+      --paper:#f3efe6;
+      --card:#fbf8f1;
+      --line:#d8c8a3;
       --ink:#24342d;
       --muted:#6d6a62;
-      --shadow:0 12px 28px rgba(33,33,24,.12)
+      --red:#9a2b2b;
+      --under:#216b49;
+      --shadow:0 10px 26px rgba(33,33,24,.10);
+      --serif:Georgia,"Times New Roman",serif;
+      --primary:#1f5d47;
+      --primary-hover:#173f31;
+      --primary-focus:rgba(31,93,71,.25);
+      --primary-inverse:#fff;
+      --form-element-focus-color:#1f5d47;
     }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--paper);color:var(--ink)}
+    body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 
-    body{
-      background:var(--paper);
-      color:var(--ink)
+    main.container{max-width:760px;padding:16px 14px 1rem}
+    h1,h2,h3{margin:0;font-family:var(--serif);color:#183b30}
+    .page-title{font-size:1.9rem;margin:.3rem 0 .2rem}
+    .page-sub{color:var(--muted);margin:0 0 1rem}
+
+    .card{
+      background:linear-gradient(180deg,#fcfaf4,#f3ecde);border:1px solid var(--line);
+      border-radius:14px;box-shadow:var(--shadow);padding:20px;margin:0 0 16px;
     }
-
-    nav.container-fluid{
-      background:linear-gradient(180deg,var(--nav2),var(--nav));
-      border-bottom:3px solid var(--gold);
-      position:sticky;
-      top:0;
-      z-index:50
-    }
-
-    .font-normal{font-weight:normal}
-
-    nav strong{
-      font-family:Impact,'Arial Narrow',Arial,sans-serif;
-      font-size:2rem;
-      font-weight:700
-    }
-
-    nav a{
-      color:#f6f2e8!important;
-      font-weight:700
-    }
-
-    nav [role=button]{
-      background:transparent;
-      border:1px solid rgba(255,255,255,.34);
-      color:#f6f2e8
-    }
-
-    .surface{
-      background:linear-gradient(180deg,#fbf8f1,#f3eadb);
-      border:1px solid var(--line);
-      border-radius:8px;
-      box-shadow:var(--shadow)
-    }
-
-    main.container{
-      max-width:1180px;
-      padding-top:1.2rem;
-      padding-bottom:2rem
-    }
-
-    .panel{padding:18px}
-
-    .panel h2,.panel h3{
-      font-family:Georgia,'Times New Roman',serif;
-      color:var(--green)
-    }
-
+    .card h2{font-size:1.4rem;margin-bottom:.35rem}
     .muted{color:var(--muted)}
-
-    .form-grid{
-      display:grid;
-      grid-template-columns:1fr 1fr;
-      gap:16px
+    .hidden{display:none !important}
+    label{font-weight:600;font-size:.92rem;color:#3c4a43}
+    input,select{margin-bottom:.6rem !important}
+    button{margin-bottom:0}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:.4rem}
+    .actions > *{flex:1 1 auto;width:auto}
+    .rule-or{display:flex;align-items:center;gap:10px;margin:1.2rem 0 .6rem;color:var(--muted);font-weight:700;font-size:.9rem}
+    .rule-or::before,.rule-or::after{content:"";flex:1;height:1px;background:var(--line)}
+    .link-btn{
+      background:none;border:0;padding:0;color:var(--green2);font-weight:700;text-decoration:underline;
+      width:auto;cursor:pointer;font-size:inherit;
     }
 
-    .holes{
-      display:grid;
-      grid-template-columns:repeat(3,1fr);
-      gap:12px
+    /* Innlogget-linje */
+    .whoami{
+      display:flex;align-items:center;gap:12px;
+      background:#fffdf8;border:1px solid var(--line);border-radius:999px;padding:6px 8px 6px 6px;margin-bottom:16px;
+    }
+    .avatar{display:grid;place-items:center;flex:0 0 auto;width:38px;height:38px;border-radius:50%;background:var(--green2);color:#fff;font-weight:800;font-size:.9rem}
+    .whoami__text{flex:1;min-width:0;line-height:1.2}
+    .whoami__name{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .whoami__mail{font-size:.82rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .pill-btn{
+      width:auto;padding:.35rem .8rem;border-radius:999px;font-size:.85rem;font-weight:700;
+      background:transparent;color:var(--green2);border:1px solid var(--line);margin:0;
     }
 
-    .hole{
-      background:#fffdf8;
-      border:1px solid var(--line);
-      border-radius:8px;
-      padding:12px
+    /* Valgknapper */
+    .choices{display:flex;flex-wrap:wrap;gap:8px;margin:.3rem 0 1rem}
+    .choice{
+      width:auto;margin:0;padding:.6rem 1rem;border-radius:12px;font-weight:700;font-size:1rem;
+      background:#fffdf8;color:var(--ink);border:1.5px solid var(--line);
+      transition:background .12s ease,border-color .12s ease,transform .08s ease;
     }
+    .choice small{display:block;font-weight:500;font-size:.75rem;color:var(--muted);margin-top:1px}
+    .choice[aria-pressed="true"]{background:var(--green2);border-color:var(--green2);color:#fff}
+    .choice[aria-pressed="true"] small{color:#d8eadf}
+    .choice:disabled{opacity:.45}
+    .choice:active{transform:scale(.97)}
+    .choices.segmented{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+    .choices.segmented .choice{border:0;border-radius:0;border-left:1px solid var(--line)}
+    .choices.segmented .choice:first-child{border-left:0}
+    .field-label{display:block;font-weight:700;font-size:.92rem;color:#3c4a43}
 
-    .hole strong{
-      display:block;
-      font-family:Georgia,'Times New Roman',serif;
-      color:var(--green)
+    .info{
+      display:flex;flex-wrap:wrap;gap:.3rem 1rem;align-items:center;
+      background:#efe5d1;border:1px solid rgba(199,163,91,.5);border-radius:12px;padding:.75rem 1rem;
+      font-size:.92rem;color:#4a4232;margin:.2rem 0 1rem;
     }
+    .info b{color:var(--green);font-size:1.05rem}
+    .note{font-size:.92rem;color:#6a5426;background:#f6ecd4;border:1px dashed rgba(199,163,91,.7);border-radius:10px;padding:.65rem .85rem;margin:0 0 1rem}
 
-    .hidden{display:none!important}
-
-    .note{
-      padding:.95rem 1rem;
-      border-radius:8px;
-      border:1px dashed var(--line);
-      background:#f5ecd9;
-      color:#5f594d
+    .big-btn{
+      width:100%;padding:1rem;font-size:1.1rem;font-weight:800;border-radius:12px;
+      background:linear-gradient(180deg,#256a51,#1d5643);border:0;color:#fff;
+      box-shadow:0 6px 16px rgba(23,63,49,.25);
     }
+    .big-btn.gold{background:linear-gradient(180deg,#d7b56b,var(--gold));color:#1b2a22}
+    .big-btn:disabled{opacity:.5}
 
-    .confirm-box{
-      margin-top:1rem;
-      padding:1rem;
-      border:1px solid var(--line);
-      border-radius:8px;
-      background:#fffaf0
-    }
+    /* Steg */
+    .steps{display:flex;gap:6px;margin:0 0 14px}
+    .steps span{flex:1;height:5px;border-radius:5px;background:#e3d8c1}
+    .steps span.on{background:var(--gold)}
 
-    .confirm-box label{
-      display:flex;
-      align-items:flex-start;
-      gap:.7rem;
-      margin:0
+    /* Hull */
+    .hole-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+    .hole-no{font-family:var(--serif);font-size:3rem;line-height:.95;font-weight:700;color:var(--green)}
+    .hole-no small{display:block;font-family:system-ui,sans-serif;font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+    .hole-facts{text-align:right;font-size:.95rem;color:#4f5a52;line-height:1.5}
+    .hole-facts b{color:var(--ink)}
+    .strokes{display:inline-flex;gap:3px;vertical-align:middle}
+    .strokes i{width:9px;height:9px;border-radius:50%;background:var(--gold)}
+    .running{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0;
     }
+    .running div{background:#fffdf8;border:1px solid rgba(216,200,163,.8);border-radius:10px;padding:8px;text-align:center}
+    .running small{display:block;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+    .running b{font-family:var(--serif);font-size:1.35rem;font-variant-numeric:tabular-nums}
 
-    .confirm-box input[type="checkbox"]{
-      margin-top:.2rem;
-      transform:scale(1.15)
+    .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}
+    .key{
+      margin:0;width:100%;height:68px;border-radius:14px;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+      background:#fffdf8;color:var(--ink);border:1.5px solid var(--line);
+      font-size:1.7rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1;
+      box-shadow:0 2px 0 #e4d8bf;
+      transition:transform .06s ease,background .1s ease;
+      touch-action:manipulation;-webkit-user-select:none;user-select:none;
     }
+    .key small{font-size:.66rem;font-weight:700;letter-spacing:.02em;color:var(--muted);text-transform:uppercase}
+    .key.par{border-color:var(--green2);box-shadow:0 2px 0 var(--green2)}
+    .key.birdie small,.key.eagle small{color:var(--under)}
+    .key.selected{background:var(--green2);border-color:var(--green2);color:#fff;box-shadow:0 2px 0 var(--green)}
+    .key.selected small{color:#d8eadf}
+    .key:active{transform:scale(.95)}
+    .key.more{font-size:1.1rem}
+    .hole-nav{display:flex;justify-content:space-between;gap:10px;margin-top:12px}
+    .hole-nav button{width:auto;flex:1;margin:0;padding:.7rem;border-radius:12px;background:transparent;color:var(--green2);border:1.5px solid var(--line);font-weight:700}
+    .hole-nav button:disabled{opacity:.35}
 
-    dialog{
-      border:none;
-      padding:0;
-      border-radius:14px;
-      width:min(92vw,720px)
+    /* Mini-scorekort */
+    .mini{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin-top:16px}
+    .mini button{
+      margin:0;width:100%;padding:3px 0 5px;border-radius:8px;
+      background:#f4eee0;border:1.5px solid transparent;color:var(--ink);
+      display:flex;flex-direction:column;align-items:center;gap:2px;font-variant-numeric:tabular-nums;
     }
+    .mini button i{font-style:normal;font-size:.62rem;color:#9a917e;font-weight:600}
+    .mini button b{display:inline-grid;place-items:center;min-width:22px;height:22px;font-size:.9rem}
+    .mini button.current{border-color:var(--gold);background:#fff6dd}
+    .mini button.skip{opacity:.35}
+    .s-eagle{border-radius:50%;background:#c7a35b;color:#fff}
+    .s-birdie{border-radius:50%;border:2px solid var(--under);color:var(--under)}
+    .s-bogey{border:1.5px solid #b9a888;border-radius:3px}
+    .s-double{border:1.5px solid var(--red);border-radius:3px;color:var(--red);box-shadow:0 0 0 2px #f4eee0,0 0 0 3.5px var(--red)}
+    .s-empty{color:#c4b9a2}
 
-    dialog::backdrop{
-      background:rgba(0,0,0,.42);
-      backdrop-filter:blur(2px)
-    }
+    @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.08)}100%{transform:scale(1)}}
+    .pop{animation:pop .22s ease}
+    @keyframes slidein{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+    .slide{animation:slidein .2s ease}
 
-    .reminder-modal{
-      background:linear-gradient(180deg,#fbf8f1,#f3eadb);
-      border:1px solid var(--line);
-      border-radius:14px;
-      overflow:hidden
-    }
+    /* Oppsummering */
+    .totals{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0 16px}
+    .totals div{background:#fffdf8;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+    .totals small{display:block;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+    .totals b{font-family:var(--serif);font-size:1.9rem;line-height:1.1}
+    .under{color:var(--under)} .over{color:var(--red)} .even{color:#8c6d31}
+    .confirm{display:flex;gap:.75rem;align-items:flex-start;background:#fffaf0;border:1px solid var(--line);border-radius:12px;padding:.9rem 1rem;margin:0 0 12px;font-weight:600}
+    .confirm input{margin:.15rem 0 0 !important;flex:0 0 auto}
 
-    .reminder-modal header{
-      display:flex;
-      justify-content:space-between;
-      align-items:center;
-      gap:1rem;
-      padding:1rem 1.2rem;
-      background:linear-gradient(180deg,#1f5d47,#184334);
-      color:#f8f4ea;
-      border-bottom:2px solid var(--gold)
+    .success{text-align:center;padding:28px 20px}
+    .success .check{
+      display:grid;place-items:center;width:72px;height:72px;border-radius:50%;margin:0 auto 12px;
+      background:var(--green2);color:#fff;font-size:2.2rem;box-shadow:0 8px 20px rgba(23,63,49,.3);
     }
-
-    .reminder-modal header strong{
-      color:#f8f4ea
-    }
-
-    .reminder-modal .modal-body{
-      padding:1.2rem
-    }
-
-    .reminder-modal footer{
-      display:flex;
-      justify-content:flex-end;
-      gap:.75rem;
-      padding:0 1.2rem 1.2rem
-    }
+    .success .score{font-family:var(--serif);font-size:3rem;font-weight:700;line-height:1;margin:.4rem 0}
 
     .toast{
-      position:fixed;
-      right:1rem;
-      bottom:1rem;
-      background:#173f31;
-      color:#fff;
-      padding:.85rem 1rem;
-      border-radius:12px;
-      opacity:0;
-      transform:translateY(8px);
-      transition:.2s;
-      z-index:100
+      position:fixed;left:50%;bottom:1.2rem;transform:translate(-50%,10px);opacity:0;
+      background:#173f31;color:#fff;padding:.85rem 1.1rem;border-radius:12px;z-index:100;
+      transition:.2s;max-width:min(92vw,520px);text-align:center;pointer-events:none;
+      box-shadow:0 8px 24px rgba(0,0,0,.2);
     }
+    .toast.show{opacity:1;transform:translate(-50%,0)}
+    .toast.error{background:#7a1f2b}
 
-    .toast.show{
-      opacity:1;
-      transform:translateY(0)
+    @media (max-width:560px){
+      main.container{padding:12px 10px 1rem}
+      .card{padding:16px 14px;border-radius:12px}
+      .row{grid-template-columns:1fr;gap:0}
+      .key{height:62px}
+      .hole-no{font-size:2.6rem}
+      .page-title{font-size:1.6rem}
     }
-
-    @media (max-width:900px){
-      .form-grid,.holes{
-        grid-template-columns:1fr
-      }
-    }
+    @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
   </style>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/icon-180.png">
+  <link rel="icon" type="image/png" href="assets/icon-192.png">
+  <meta name="theme-color" content="#163949">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="ACEL CUP">
+  <link rel="stylesheet" href="assets/cup.css">
+  <script src="assets/cup.js" defer></script>
 </head>
 <body>
-  <nav class="container-fluid">
-    <ul>
-      <li>
-        <strong class="font-normal">
-          <span style="color:#E30613">ACEL</span>
-          <span style="color:#020A3A">CUP</span>
-        </strong>
-      </li>
-    </ul>
-    <ul>
-      <li><a href="index.html">Leaderboard</a></li>
-      <li><a href="eclectic.html">Eclectic</a></li>
-      <li><a href="register.html">Registrer Runde</a></li>
-      <li><a href="faq.html">FAQ</a></li>
-      <li><a href="admin.html">Admin</a></li>
-      <li><a href="register.html#auth" role="button" id="navAuthButton">Logg inn</a></li>
-    </ul>
+  <header class="cup-header">
+    <div class="cup-header__inner">
+      <a class="cup-logo" href="index.html" aria-label="ACEL CUP – forsiden"><span class="cup-logo__acel">ACEL</span><span class="cup-logo__cup">CUP</span></a>
+      <nav class="cup-links" aria-label="Hovedmeny">
+        <a href="index.html" data-page="index">Leaderboard</a>
+        <a href="eclectic.html" data-page="eclectic">Eclectic</a>
+        <a href="regler.html" data-page="regler">Regler</a>
+        <a href="faq.html" data-page="faq">FAQ</a>
+      </nav>
+      <div class="cup-actions">
+        <a class="cup-account" href="register.html#auth" data-auth-link data-auth-label>Logg inn</a>
+        <a class="cup-cta" href="register.html" data-page="register">+ Registrer runde</a>
+      </div>
+    </div>
+  </header>
+  <nav class="cup-tabbar" aria-label="Snarveier">
+    <a href="index.html" data-page="index"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Tabell</a>
+    <a href="eclectic.html" data-page="eclectic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Eclectic</a>
+    <a href="register.html" class="cup-tabbar__main" data-page="register"><span>+</span>Registrer</a>
+    <a href="faq.html" data-page="faq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg>Hjelp</a>
+    <a href="register.html#auth" data-auth-link><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span data-auth-label>Logg inn</span></a>
   </nav>
 
   <main class="container">
-    <div class="grid">
-      <section>
-        <article class="surface panel" id="auth">
-          <h2>Innlogging</h2>
-          <form id="authForm">
-            <div class="form-grid">
-              <div>
-                <label for="authEmail">E-post</label>
-                <input type="email" id="authEmail" placeholder="navn@firma.no" required>
-              </div>
-              <div>
-                <label for="authPassword">Passord</label>
-                <input type="password" id="authPassword" placeholder="Passord" required>
-              </div>
-            </div>
 
-            <div class="grid" style="margin-top:1rem;">
-              <button type="submit">Logg inn</button>
-              <button type="button" class="secondary" id="signupBtn">Opprett konto</button>
-              <button type="button" class="secondary" id="logoutBtn">Logg ut</button>
-            </div>
+    <!-- Laster -->
+    <div id="viewLoading" class="card"><p class="muted" style="margin:0">Laster …</p></div>
 
-            <p id="authStatus" class="muted" style="margin-top:.8rem;">Ikke innlogget</p>
-          </form>
-        </article>
+    <!-- Innlogging -->
+    <section id="auth" class="hidden">
+      <h1 class="page-title">Logg inn</h1>
+      <p class="page-sub">Logg inn for å registrere runder i ACEL CUP.</p>
+      <div class="card">
+        <form id="authForm">
+          <label for="authEmail">E-post</label>
+          <input type="email" id="authEmail" placeholder="navn@firma.no" autocomplete="email" required>
+          <label for="authPassword">Passord</label>
+          <input type="password" id="authPassword" placeholder="Passord" autocomplete="current-password" required>
+          <button type="submit" class="big-btn" id="loginBtn">Logg inn</button>
+        </form>
+        <div class="rule-or"><span>Ny i ACEL CUP?</span></div>
+        <p class="muted" style="font-size:.92rem;margin:0 0 .6rem">Fyll inn e-post og velg et passord over, og trykk:</p>
+        <button type="button" class="pill-btn" id="signupBtn" style="width:100%;padding:.75rem">Opprett konto</button>
+      </div>
+    </section>
 
-        <article class="surface panel" style="margin-top:1rem;">
-          <h3>Spillerprofil</h3>
-          <form id="profileForm">
-            <div class="form-grid">
-              <div>
-                <label for="playerName">Navn</label>
-                <input type="text" id="playerName" placeholder="Fornavn Etternavn" required>
-              </div>
-              <div>
-                <label for="playerGender">Kjønn</label>
-                <select id="playerGender" required>
-                  <option value="">Velg kjønn</option>
-                  <option value="Mann">Mann</option>
-                  <option value="Damer">Damer</option>
-                </select>
-              </div>
-            </div>
-
-            <button type="submit" style="margin-top:1rem;">Lagre spillerprofil</button>
-            <p id="profileStatus" class="muted" style="margin-top:.8rem;">Ingen profil lastet.</p>
-          </form>
-        </article>
-
-        <article class="surface panel" style="margin-top:1rem;">
-          <h3>Registrer Ny Runde</h3>
-          <div id="privateLocked" class="note">Du må være logget inn og ha spillerprofil for å registrere runde.</div>
-
-          <form id="roundForm" class="hidden">
-            <div class="form-grid">
-              <div>
-                <label for="roundPlayerText">Spiller</label>
-                <input type="text" id="roundPlayerText" readonly>
-              </div>
-
-              <div>
-                <label for="roundMarker">Markør</label>
-                <input type="text" id="roundMarker" placeholder="Navn på markør" required>
-              </div>
-
-              <div>
-                <label for="roundCourse">Bane</label>
-                <select id="roundCourse" required></select>
-              </div>
-
-              <div>
-                <label for="roundTee">Teested</label>
-                <select id="roundTee" required></select>
-              </div>
-
-              <div>
-                <label for="roundDate">Dato</label>
-                <input type="date" id="roundDate" required>
-              </div>
-
-              <div>
-                <label for="roundMonth">Måned</label>
-                <input type="text" id="roundMonth" readonly>
-              </div>
-
-              <div>
-                <label for="roundFormat">Runde</label>
-                <select id="roundFormat" required>
-                  <option value="full">18 Hull</option>
-                  <option value="front">Front 9</option>
-                  <option value="back">Back 9</option>
-                </select>
-              </div>
-
-              <div>
-                <label for="roundHcp">Handicap</label>
-                <input type="number" id="roundHcp" step="0.1" min="0" max="54" placeholder="18.4" required>
-              </div>
-            </div>
-
-            <div id="teeInfoBox" class="muted" style="margin-top:1rem;">Velg bane og teested for å vise beregning.</div>
-
-            <h3 style="font-size:1.25rem;margin-top:1rem;">Slag per Hull</h3>
-            <div class="holes" id="holeInputs"></div>
-
-            <div class="confirm-box">
-              <label for="scoreConfirmation">
-                <input type="checkbox" id="scoreConfirmation" required>
-                <span>
-                  Jeg bekrefter at score også er registrert i golfbox.
-                </span>
-              </label>
-            </div>
-
-            <button type="submit" style="margin-top:1rem;">Registrer Runde</button>
-            <p id="roundStatus" class="muted" style="margin-top:.8rem;">Ingen runde lagret ennå.</p>
-          </form>
-        </article>
-      </section>
+    <!-- Innlogget-linje -->
+    <div id="whoami" class="whoami hidden">
+      <span class="avatar" id="whoAvatar">?</span>
+      <div class="whoami__text">
+        <div class="whoami__name" id="whoName"></div>
+        <div class="whoami__mail" id="whoMail"></div>
+      </div>
+      <button type="button" class="pill-btn" id="editProfileBtn">Profil</button>
+      <button type="button" class="pill-btn" id="logoutBtn">Logg ut</button>
     </div>
+
+    <!-- Spillerprofil -->
+    <section id="viewProfile" class="card hidden">
+      <h2>Spillerprofil</h2>
+      <p class="muted" id="profileIntro">Navnet vises på leaderboardet. Kjønn bestemmer hvilke teesteder og slope som brukes.</p>
+      <form id="profileForm">
+        <label for="playerName">Navn</label>
+        <input type="text" id="playerName" placeholder="Fornavn Etternavn" autocomplete="name" required>
+        <span class="field-label">Kjønn</span>
+        <div class="choices segmented" style="grid-template-columns:1fr 1fr" id="genderChoices">
+          <button type="button" class="choice" data-gender="Mann" aria-pressed="false">Herre</button>
+          <button type="button" class="choice" data-gender="Damer" aria-pressed="false">Dame</button>
+        </div>
+        <div class="actions">
+          <button type="submit" class="big-btn">Lagre profil</button>
+          <button type="button" class="pill-btn hidden" id="cancelProfileBtn" style="flex:0 0 auto">Avbryt</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Steg 1: Runden -->
+    <section id="viewSetup" class="hidden">
+      <div class="steps" aria-hidden="true"><span class="on"></span><span></span><span></span></div>
+      <h1 class="page-title">Ny runde</h1>
+      <div id="draftNotice"></div>
+      <div class="card">
+        <span class="field-label">Bane</span>
+        <div class="choices" id="courseChoices" role="group" aria-label="Bane"></div>
+
+        <span class="field-label">Teested</span>
+        <div class="choices" id="teeChoices" role="group" aria-label="Teested"></div>
+
+        <span class="field-label">Antall hull</span>
+        <div class="choices segmented" id="formatChoices" role="group" aria-label="Antall hull">
+          <button type="button" class="choice" data-format="full" aria-pressed="true">18 hull</button>
+          <button type="button" class="choice" data-format="front">Front 9</button>
+          <button type="button" class="choice" data-format="back">Back 9</button>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="roundHcp">Handicap</label>
+            <input type="text" id="roundHcp" inputmode="decimal" placeholder="f.eks. 18,4" autocomplete="off" required>
+          </div>
+          <div>
+            <label for="roundDate">Dato</label>
+            <input type="date" id="roundDate" required>
+          </div>
+        </div>
+
+        <label for="roundMarker">Markør</label>
+        <input type="text" id="roundMarker" list="markerList" placeholder="Hvem markerte runden?" autocomplete="off" required>
+        <datalist id="markerList"></datalist>
+
+        <div class="info" id="teeInfo">Velg bane og teested.</div>
+
+        <button type="button" class="big-btn" id="startBtn">Start scorekort →</button>
+      </div>
+    </section>
+
+    <!-- Steg 2: Scorekort -->
+    <section id="viewScore" class="hidden">
+      <div class="steps" aria-hidden="true"><span class="on"></span><span class="on"></span><span></span></div>
+      <div class="card" id="holeCard">
+        <div class="hole-head">
+          <div class="hole-no" id="holeNo"><small>Hull</small>1</div>
+          <div class="hole-facts" id="holeFacts"></div>
+        </div>
+
+        <div class="running" id="running"></div>
+
+        <div class="keypad" id="keypad" role="group" aria-label="Antall slag"></div>
+
+        <div class="hole-nav">
+          <button type="button" id="prevHoleBtn">← Forrige</button>
+          <button type="button" id="nextHoleBtn">Neste →</button>
+        </div>
+
+        <div class="mini" id="mini" aria-label="Scorekort"></div>
+      </div>
+      <button type="button" class="link-btn" id="backToSetupBtn">← Endre bane, tee eller handicap</button>
+    </section>
+
+    <!-- Steg 3: Oppsummering -->
+    <section id="viewSummary" class="hidden">
+      <div class="steps" aria-hidden="true"><span class="on"></span><span class="on"></span><span class="on"></span></div>
+      <h1 class="page-title">Sjekk og lagre</h1>
+      <div class="card">
+        <div class="muted" id="sumMeta"></div>
+        <div class="totals" id="sumTotals"></div>
+        <div class="mini" id="sumCard" style="margin:0 0 6px"></div>
+        <p class="muted" style="font-size:.82rem;margin:0 0 14px;text-align:center">Trykk på et hull for å rette det.</p>
+        <label class="confirm" for="scoreConfirmation">
+          <input type="checkbox" id="scoreConfirmation">
+          <span>Jeg bekrefter at scoren også er registrert i Golfbox.</span>
+        </label>
+        <p class="muted" style="font-size:.88rem;margin:0 0 14px">Scorekort kan bli bedt fremlagt ved kontroll av måneds- og sesongvinnere.</p>
+        <button type="button" class="big-btn gold" id="saveBtn">Lagre runde</button>
+        <div style="text-align:center;margin-top:12px">
+          <button type="button" class="link-btn" id="editScoresBtn">← Rett på scorekortet</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ferdig -->
+    <section id="viewDone" class="card success hidden">
+      <div class="check">✓</div>
+      <h2>Runde registrert!</h2>
+      <div class="score" id="doneScore"></div>
+      <p class="muted" id="doneText"></p>
+      <div class="actions" style="margin-top:1rem">
+        <a href="index.html" role="button" class="big-btn" style="text-decoration:none">Se leaderboard</a>
+        <button type="button" class="pill-btn" id="newRoundBtn" style="flex:1">Registrer ny runde</button>
+      </div>
+    </section>
   </main>
 
-  <dialog id="scoreReminderDialog">
-    <div class="reminder-modal">
-      <header>
-        <strong>Viktig informasjon</strong>
-        <button type="button" aria-label="Lukk" rel="prev" id="closeScoreReminderBtn"></button>
-      </header>
-
-      <div class="modal-body">
-        <p>
-          Jeg er kjent med at scorekort kan måtte fremlegges ved kontroll av måneds- og sesongseier.
-        </p>
-
-      </div>
-
-      <footer>
-        <button type="button" class="secondary" id="confirmScoreReminderBtn">OK</button>
-      </footer>
-    </div>
-  </dialog>
-
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
     const SUPABASE_URL = 'https://geduwhzlwdphouslxhsd.supabase.co';
@@ -383,6 +403,8 @@
 
     const COURSE_ORDER = ['Solnør GK','Giske GK','Volda GK','Sunnmøre GK','Rauma GK'];
     const MONTH_NAMES = ['Januar','Februar','Mars','April','Mai','Juni','Juli','August','September','Oktober','November','Desember'];
+    const DRAFT_KEY = 'cup.roundDraft';
+    const PREFS_KEY = 'cup.lastSetup';
 
     const teeData = [
       {course:'Solnør GK',gender:'Mann',tee:'39',courseRating:63.9,slope:133,coursePar:72},
@@ -523,304 +545,65 @@
       {course:'Rauma GK',hole:18,index:12,par:4}
     ];
 
+    /* ---------- Tilstand ---------- */
     const state = {
       session: null,
-      profile: null
+      profile: null,
+      editingProfile: false,
+      setup: { course: COURSE_ORDER[0], tee: '', format: 'full', hcp: '', date: todayLocal(), marker: '' },
+      scores: {},          // { hullnr: slag }
+      hole: 1,             // gjeldende hull
+      lastRound: null
     };
 
-    const el = {
-      authForm: document.getElementById('authForm'),
-      authEmail: document.getElementById('authEmail'),
-      authPassword: document.getElementById('authPassword'),
-      signupBtn: document.getElementById('signupBtn'),
-      logoutBtn: document.getElementById('logoutBtn'),
-      navAuthButton: document.getElementById('navAuthButton'),
-      authStatus: document.getElementById('authStatus'),
+    const $ = id => document.getElementById(id);
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-      profileForm: document.getElementById('profileForm'),
-      playerName: document.getElementById('playerName'),
-      playerGender: document.getElementById('playerGender'),
-      profileStatus: document.getElementById('profileStatus'),
-
-      privateLocked: document.getElementById('privateLocked'),
-      roundForm: document.getElementById('roundForm'),
-      roundPlayerText: document.getElementById('roundPlayerText'),
-      roundMarker: document.getElementById('roundMarker'),
-      roundDate: document.getElementById('roundDate'),
-      roundMonth: document.getElementById('roundMonth'),
-      roundCourse: document.getElementById('roundCourse'),
-      roundTee: document.getElementById('roundTee'),
-      roundFormat: document.getElementById('roundFormat'),
-      roundHcp: document.getElementById('roundHcp'),
-      teeInfoBox: document.getElementById('teeInfoBox'),
-      holeInputs: document.getElementById('holeInputs'),
-      roundStatus: document.getElementById('roundStatus'),
-      scoreConfirmation: document.getElementById('scoreConfirmation'),
-      scoreReminderDialog: document.getElementById('scoreReminderDialog'),
-      closeScoreReminderBtn: document.getElementById('closeScoreReminderBtn'),
-      confirmScoreReminderBtn: document.getElementById('confirmScoreReminderBtn'),
-      toast: document.getElementById('toast')
-    };
-
-    function bindEvents(){
-      el.authForm.addEventListener('submit', onLogin);
-      el.signupBtn.addEventListener('click', onSignup);
-      el.logoutBtn.addEventListener('click', onLogout);
-      el.profileForm.addEventListener('submit', onSaveProfile);
-      el.roundForm.addEventListener('submit', onAddRound);
-      el.roundDate.addEventListener('change', syncRoundMonth);
-      el.roundCourse.addEventListener('change', onRoundCourseChange);
-      el.roundTee.addEventListener('change', updateTeeInfoBox);
-      el.roundHcp.addEventListener('input', updateTeeInfoBox);
-      el.roundFormat.addEventListener('change', updateHoleInputsVisibility);
-      el.closeScoreReminderBtn.addEventListener('click', closeScoreReminderDialog);
-      el.confirmScoreReminderBtn.addEventListener('click', closeScoreReminderDialog);
+    function todayLocal(){
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
     }
-    bindEvents();
-
-    function setToday(){
-      el.roundDate.value = new Date().toISOString().slice(0,10);
-      syncRoundMonth();
-    }
-    setToday();
-
-    function populateCourseSelect(){
-      el.roundCourse.innerHTML = '';
-      COURSE_ORDER.forEach(course => {
-        const opt = document.createElement('option');
-        opt.value = course;
-        opt.textContent = course;
-        el.roundCourse.appendChild(opt);
-      });
-      onRoundCourseChange();
-    }
-    populateCourseSelect();
-
     function formatMonthKey(key){
-      if(!key) return '';
       const [y,m] = key.split('-');
       return MONTH_NAMES[Number(m)-1] + ' ' + y;
     }
-
-    function syncRoundMonth(){
-      el.roundMonth.value = el.roundDate.value ? formatMonthKey(el.roundDate.value.slice(0,7)) : '';
+    function initials(name){
+      const p = String(name || '').trim().split(/\s+/).filter(Boolean);
+      return ((p[0]?.[0] || '') + (p.length > 1 ? p[p.length-1][0] : '')).toUpperCase() || '?';
     }
+    function scoreText(v){ return v < 0 ? String(v) : v > 0 ? `+${v}` : 'E'; }
+    function scoreClass(v){ return v < 0 ? 'under' : v > 0 ? 'over' : 'even'; }
+    function parseHcp(text){
+      const n = Number(String(text ?? '').replace(',', '.').trim());
+      return String(text ?? '').trim() !== '' && Number.isFinite(n) && n >= -10 && n <= 54 ? n : null;
+    }
+    function store(key, value){ try{ value === null ? localStorage.removeItem(key) : localStorage.setItem(key, JSON.stringify(value)); }catch(e){} }
+    function load(key){ try{ return JSON.parse(localStorage.getItem(key) || 'null'); }catch(e){ return null; } }
 
+    /* ---------- Banedata og beregning (uendret logikk) ---------- */
     function getTeeRecord(course, gender, tee){
       return teeData.find(t => t.course === course && t.gender === gender && String(t.tee) === String(tee)) || null;
     }
-
     function getCourseHoles(course){
       return holeData.filter(h => h.course === course).sort((a,b) => a.hole - b.hole);
     }
-
-    function onRoundCourseChange(){
-      const course = el.roundCourse.value;
-      const gender = state.profile?.gender || el.playerGender.value || 'Mann';
-      const options = teeData.filter(t => t.course === course && t.gender === gender);
-
-      if(!options.length){
-        el.roundTee.innerHTML = '<option value="">Ingen teevalg tilgjengelig</option>';
-        renderHoleInputs();
-        updateHoleInputsVisibility();
-        updateTeeInfoBox();
-        return;
-      }
-
-      el.roundTee.innerHTML = options
-        .map(t => `<option value="${String(t.tee).trim()}">${String(t.tee).trim()}</option>`)
-        .join('');
-
-      el.roundTee.value = String(options[0].tee).trim();
-
-      renderHoleInputs();
-      updateHoleInputsVisibility();
-      updateTeeInfoBox();
-    }
-
-    function renderHoleInputs(){
-      const holes = getCourseHoles(el.roundCourse.value);
-      el.holeInputs.innerHTML = holes.map(h => `
-        <div class="hole">
-          <strong>Hull ${h.hole}</strong>
-          <div class="muted">Par ${h.par} • Index ${h.index}</div>
-          <label for="gross_hole_${h.hole}">Slag</label>
-          <input type="number" id="gross_hole_${h.hole}" min="1" step="1" placeholder="0">
-        </div>
-      `).join('');
-    }
-
-    function updateHoleInputsVisibility(){
-      const format = el.roundFormat.value;
-      document.querySelectorAll('.hole').forEach(card => {
-        const hole = Number(card.querySelector('strong').textContent.replace('Hull ',''));
-        const show = format === 'full' || (format === 'front' && hole <= 9) || (format === 'back' && hole >= 10);
-        card.classList.toggle('hidden', !show);
-        const input = card.querySelector('input');
-        input.required = show;
-        if(!show) input.value = '';
-      });
-    }
-
     function computePlayingHandicap(exactHcp, teeRecord){
       return Math.round(exactHcp * (teeRecord.slope / 113) + (teeRecord.courseRating - teeRecord.coursePar));
     }
-
-    function updateTeeInfoBox(){
-      const gender = state.profile?.gender || el.playerGender.value || '';
-      const tee = getTeeRecord(el.roundCourse.value, gender, el.roundTee.value);
-      const hcp = Number(el.roundHcp.value);
-
-      if(!tee){
-        el.teeInfoBox.textContent = 'Fant ikke teeoppsett for valgt spiller, bane og teested.';
-        return;
-      }
-
-      if(tee.courseRating == null || tee.slope == null){
-        el.teeInfoBox.textContent = 'Valgt tee mangler Course Rating eller Slope.';
-        return;
-      }
-
-      const phcp = Number.isFinite(hcp) ? computePlayingHandicap(hcp, tee) : '—';
-      el.teeInfoBox.textContent = `${tee.course} • ${tee.gender} • Tee ${tee.tee} • CR ${tee.courseRating} • Slope ${tee.slope} • Par ${tee.coursePar} • PHCP ${phcp}`;
-    }
-
     function getFrontBackPars(course){
       const holes = getCourseHoles(course);
       const front = holes.filter(h => h.hole <= 9).reduce((s,h) => s + h.par, 0);
       const back = holes.filter(h => h.hole >= 10).reduce((s,h) => s + h.par, 0);
       return { front, back, total: front + back };
     }
-
     function strokesReceivedOnHole(playingHandicap, holeIndex){
       return Math.max(0, 1 + Math.floor((playingHandicap - holeIndex) / 18));
     }
-
-    function openScoreReminderDialog(){
-      el.scoreReminderDialog.showModal();
-    }
-
-    function closeScoreReminderDialog(){
-      el.scoreReminderDialog.close();
-    }
-
-    async function refreshAuth(){
-      const { data } = await supabaseClient.auth.getSession();
-      state.session = data.session || null;
-
-      if(!state.session?.user){
-        state.profile = null;
-        el.authStatus.textContent = 'Ikke innlogget';
-        el.profileStatus.textContent = 'Ingen profil lastet.';
-        el.navAuthButton.textContent = 'Logg inn';
-        el.playerName.value = '';
-        el.playerGender.value = '';
-        el.privateLocked.classList.remove('hidden');
-        el.roundForm.classList.add('hidden');
-        return;
-      }
-
-      el.authStatus.textContent = `Innlogget som ${state.session.user.email}`;
-      el.navAuthButton.textContent = 'Innlogget';
-
-      const { data: profile } = await supabaseClient
-        .from('players')
-        .select('*')
-        .eq('user_id', state.session.user.id)
-        .maybeSingle();
-
-      state.profile = profile || null;
-
-      if(state.profile){
-        el.playerName.value = state.profile.name || '';
-        el.playerGender.value = state.profile.gender || '';
-        el.profileStatus.textContent = `Profil lastet: ${state.profile.name} (${state.profile.gender})`;
-        el.privateLocked.classList.add('hidden');
-        el.roundForm.classList.remove('hidden');
-        el.roundPlayerText.value = state.profile.name;
-        onRoundCourseChange();
-      } else {
-        el.profileStatus.textContent = 'Ingen spillerprofil funnet. Opprett profil for å registrere runde.';
-        el.privateLocked.classList.remove('hidden');
-        el.roundForm.classList.add('hidden');
-      }
-    }
-
-    async function onLogin(e){
-      e.preventDefault();
-
-      const { error } = await supabaseClient.auth.signInWithPassword({
-        email: el.authEmail.value.trim(),
-        password: el.authPassword.value
-      });
-
-      if(error){
-        showToast('Innlogging feilet: ' + error.message);
-        return;
-      }
-
-      await refreshAuth();
-      showToast('Innlogget.');
-    }
-
-    async function onSignup(){
-      const { error } = await supabaseClient.auth.signUp({
-        email: el.authEmail.value.trim(),
-        password: el.authPassword.value
-      });
-
-      if(error){
-        showToast('Kunne ikke opprette konto: ' + error.message);
-        return;
-      }
-
-      showToast('Konto opprettet.');
-    }
-
-    async function onLogout(){
-      const { error } = await supabaseClient.auth.signOut();
-
-      if(error){
-        showToast('Utlogging feilet: ' + error.message);
-        return;
-      }
-
-      await refreshAuth();
-      showToast('Logget ut.');
-    }
-
-    async function onSaveProfile(e){
-      e.preventDefault();
-
-      if(!state.session?.user){
-        showToast('Du må være logget inn.');
-        return;
-      }
-
-      const name = el.playerName.value.trim();
-      const gender = el.playerGender.value;
-
-      if(!name || !gender){
-        showToast('Fyll ut navn og kjønn.');
-        return;
-      }
-
-      const { error } = await supabaseClient
-        .from('players')
-        .upsert({
-          user_id: state.session.user.id,
-          email: state.session.user.email,
-          name,
-          gender
-        }, { onConflict:'user_id' });
-
-      if(error){
-        showToast('Lagring feilet: ' + error.message);
-        return;
-      }
-
-      await refreshAuth();
-      showToast('Spillerprofil lagret.');
+    function playedHoleNumbers(course = state.setup.course, format = state.setup.format){
+      const holes = getCourseHoles(course);
+      return format === 'front' ? holes.filter(h => h.hole <= 9).map(h => h.hole)
+           : format === 'back' ? holes.filter(h => h.hole >= 10).map(h => h.hole)
+           : holes.map(h => h.hole);
     }
 
     function computeRoundResult({ player, marker, date, course, tee, format, handicapIndex, grossByHole }){
@@ -833,30 +616,19 @@
       const holes = getCourseHoles(course);
       const playingHandicap = computePlayingHandicap(Number(handicapIndex), teeRecord);
       const monthKey = date.slice(0,7);
-
-      const playedHoleNumbers =
-        format === 'front'
-          ? holes.filter(h => h.hole <= 9).map(h => h.hole)
-          : format === 'back'
-            ? holes.filter(h => h.hole >= 10).map(h => h.hole)
-            : holes.map(h => h.hole);
-
+      const played = playedHoleNumbers(course, format);
       const pars = getFrontBackPars(course);
 
-      let grossPlayed = 0;
-      let adjustedGrossPlayed = 0;
-      let netPlayed = 0;
+      let grossPlayed = 0, adjustedGrossPlayed = 0, netPlayed = 0;
 
       const holeBreakdown = holes.map(hole => {
-        const played = playedHoleNumbers.includes(hole.hole);
-        const grossInput = played ? Number(grossByHole[hole.hole] ?? 0) : null;
+        const isPlayed = played.includes(hole.hole);
+        const grossInput = isPlayed ? Number(grossByHole[hole.hole] ?? 0) : null;
         const strokes = strokesReceivedOnHole(playingHandicap, hole.index);
         const maxGrossAllowed = hole.par + 2 + strokes;
+        let adjustedGross = null, net = null;
 
-        let adjustedGross = null;
-        let net = null;
-
-        if(played){
+        if(isPlayed){
           if(!grossInput || grossInput < 1) throw new Error(`Mangler slag på hull ${hole.hole}.`);
           adjustedGross = Math.min(grossInput, maxGrossAllowed);
           net = adjustedGross - strokes;
@@ -865,16 +637,7 @@
           netPlayed += net;
         }
 
-        return {
-          hole: hole.hole,
-          par: hole.par,
-          index: hole.index,
-          strokesReceived: strokes,
-          grossInput,
-          adjustedGross,
-          net,
-          played
-        };
+        return { hole: hole.hole, par: hole.par, index: hole.index, strokesReceived: strokes, grossInput, adjustedGross, net, played: isPlayed };
       });
 
       let netTotal = netPlayed;
@@ -905,70 +668,536 @@
       };
     }
 
-    async function onAddRound(e){
-      e.preventDefault();
+    /* ---------- Visninger ---------- */
+    const VIEWS = ['viewLoading','auth','viewProfile','viewSetup','viewScore','viewSummary','viewDone'];
+    function show(...ids){
+      VIEWS.forEach(v => $(v).classList.toggle('hidden', !ids.includes(v)));
+      $('whoami').classList.toggle('hidden', !state.session || ['auth','viewScore','viewSummary','viewLoading'].some(v => ids.includes(v)));
+      if(ids.includes('viewDone')) $('toast').classList.remove('show');
+      window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+    }
+
+    function showToast(message, isError){
+      const t = $('toast');
+      t.textContent = message;
+      t.classList.toggle('error', !!isError);
+      t.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove('show'), isError ? 3600 : 2200);
+    }
+
+    function gender(){ return state.profile?.gender || 'Mann'; }
+    function currentTee(){ return getTeeRecord(state.setup.course, gender(), state.setup.tee); }
+    function playingHcp(){
+      const tee = currentTee(), hcp = parseHcp(state.setup.hcp);
+      if(!tee || tee.courseRating == null || hcp === null) return null;
+      return computePlayingHandicap(hcp, tee);
+    }
+
+    function saveDraft(step){
+      store(DRAFT_KEY, { setup: state.setup, scores: state.scores, hole: state.hole, step, user: state.session?.user?.id, savedAt: Date.now() });
+    }
+
+    /* ---------- Innlogging og profil ---------- */
+    async function refreshAuth(){
+      const { data } = await supabaseClient.auth.getSession();
+      state.session = data.session || null;
+
+      if(!state.session?.user){
+        state.profile = null;
+        store('cup.profileName', null);
+        window.CUP?.refreshNav?.();
+        show('auth');
+        return;
+      }
+
+      const { data: profile } = await supabaseClient
+        .from('players').select('*').eq('user_id', state.session.user.id).maybeSingle();
+      state.profile = profile || null;
+
+      $('whoMail').textContent = state.session.user.email || '';
+      $('whoName').textContent = state.profile?.name || 'Ny spiller';
+      $('whoAvatar').textContent = initials(state.profile?.name || state.session.user.email);
+      try{ localStorage.setItem('cup.profileName', state.profile?.name || ''); }catch(e){}
+      window.CUP?.refreshNav?.();
 
       if(!state.profile){
-        showToast('Du må være logget inn og ha spillerprofil.');
+        openProfile(true);
         return;
       }
 
-      if(!el.scoreConfirmation.checked){
-        showToast('Du må bekrefte at screenshot sendes inn.');
-        return;
-      }
+      await prepareRound();
+    }
 
-      try{
-        const grossByHole = {};
-        const holes = getCourseHoles(el.roundCourse.value);
+    function openProfile(isNew){
+      state.editingProfile = !isNew;
+      $('playerName').value = state.profile?.name || '';
+      setGender(state.profile?.gender || '');
+      $('profileIntro').textContent = isNew
+        ? 'Velkommen! Fyll inn navnet ditt én gang, så er du klar. Navnet vises på leaderboardet.'
+        : 'Navnet vises på leaderboardet. Kjønn bestemmer hvilke teesteder og slope som brukes.';
+      $('cancelProfileBtn').classList.toggle('hidden', isNew);
+      show('viewProfile');
+    }
 
-        const played =
-          el.roundFormat.value === 'front'
-            ? holes.filter(h => h.hole <= 9).map(h => h.hole)
-            : el.roundFormat.value === 'back'
-              ? holes.filter(h => h.hole >= 10).map(h => h.hole)
-              : holes.map(h => h.hole);
+    function setGender(value){
+      $('genderChoices').dataset.value = value;
+      $('genderChoices').querySelectorAll('[data-gender]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.gender === value)));
+    }
 
-        for(const holeNo of played){
-          grossByHole[holeNo] = Number(document.getElementById(`gross_hole_${holeNo}`).value);
-        }
+    async function onLogin(e){
+      e.preventDefault();
+      $('loginBtn').disabled = true;
+      const { error } = await supabaseClient.auth.signInWithPassword({
+        email: $('authEmail').value.trim(),
+        password: $('authPassword').value
+      });
+      $('loginBtn').disabled = false;
+      if(error){ showToast('Innlogging feilet: ' + error.message, true); return; }
+      showToast('Innlogget.');
+      await refreshAuth();
+    }
 
-        const round = computeRoundResult({
-          player: state.profile,
-          marker: el.roundMarker.value.trim(),
-          date: el.roundDate.value,
-          course: el.roundCourse.value,
-          tee: el.roundTee.value,
-          format: el.roundFormat.value,
-          handicapIndex: Number(el.roundHcp.value),
-          grossByHole
-        });
+    async function onSignup(){
+      const email = $('authEmail').value.trim(), password = $('authPassword').value;
+      if(!email || !password){ showToast('Skriv inn e-post og ønsket passord først.', true); $('authEmail').focus(); return; }
+      const { error } = await supabaseClient.auth.signUp({ email, password });
+      if(error){ showToast('Kunne ikke opprette konto: ' + error.message, true); return; }
+      showToast('Konto opprettet! Sjekk e-posten din hvis du blir bedt om å bekrefte, og logg inn.');
+      await refreshAuth();
+    }
 
-        const { error } = await supabaseClient
-          .from('rounds')
-          .insert(round);
+    async function onLogout(){
+      const { error } = await supabaseClient.auth.signOut();
+      if(error){ showToast('Utlogging feilet: ' + error.message, true); return; }
+      showToast('Logget ut.');
+      await refreshAuth();
+    }
 
-        if(error){
-          showToast('Lagring feilet: ' + error.message);
+    async function onSaveProfile(e){
+      e.preventDefault();
+      if(!state.session?.user){ showToast('Du må være logget inn.', true); return; }
+      const name = $('playerName').value.trim();
+      const g = $('genderChoices').dataset.value;
+      if(!name || !g){ showToast('Fyll ut navn og velg herre eller dame.', true); return; }
+
+      const { error } = await supabaseClient.from('players').upsert({
+        user_id: state.session.user.id,
+        email: state.session.user.email,
+        name,
+        gender: g
+      }, { onConflict:'user_id' });
+
+      if(error){ showToast('Lagring feilet: ' + error.message, true); return; }
+      showToast('Profil lagret.');
+      await refreshAuth();
+    }
+
+    /* ---------- Steg 1: oppsett ---------- */
+    async function prepareRound(){
+      // Forslag fra forrige runde og lokalt lagrede valg
+      const [{ data: last }, { data: players }] = await Promise.all([
+        supabaseClient.from('rounds').select('course,tee,handicap_index,marker,date')
+          .eq('user_id', state.session.user.id).order('date', { ascending:false }).limit(1),
+        supabaseClient.from('players').select('name').order('name', { ascending:true })
+      ]);
+      state.lastRound = (last && last[0]) || null;
+
+      $('markerList').innerHTML = (players || [])
+        .map(p => (p.name || '').trim())
+        .filter(n => n && n !== state.profile.name)
+        .map(n => `<option value="${esc(n)}"></option>`).join('');
+
+      const draft = load(DRAFT_KEY);
+      const fresh = draft && draft.user === state.session.user.id && Date.now() - draft.savedAt < 1000*60*60*36;
+
+      if(fresh){
+        state.setup = { ...state.setup, ...draft.setup };
+        state.scores = draft.scores || {};
+        state.hole = draft.hole || playedHoleNumbers()[0];
+        const done = Object.keys(state.scores).length;
+        $('draftNotice').innerHTML = `<p class="note">Du har en påbegynt runde på ${esc(state.setup.course)} (${done} hull ført).
+          <button type="button" class="link-btn" id="resumeBtn">Fortsett</button> ·
+          <button type="button" class="link-btn" id="discardBtn">Start på nytt</button></p>`;
+        $('resumeBtn').onclick = () => goScore();
+        $('discardBtn').onclick = () => { resetRound(); renderSetup(); };
+        if(draft.step === 'score' || draft.step === 'summary'){
+          renderSetup();
+          if(draft.step === 'summary' && allEntered()) goSummary(); else goScore();
+          showToast('Fortsetter der du slapp.');
           return;
         }
+      } else {
+        store(DRAFT_KEY, null);
+        const prefs = load(PREFS_KEY) || {};
+        const src = state.lastRound || {};
+        state.setup = {
+          course: prefs.course || src.course || COURSE_ORDER[0],
+          tee: prefs.tee || src.tee || '',
+          format: 'full',
+          hcp: src.handicap_index != null ? String(src.handicap_index).replace('.', ',') : (prefs.hcp || ''),
+          date: todayLocal(),
+          marker: prefs.marker || src.marker || ''
+        };
+        state.scores = {};
+        $('draftNotice').innerHTML = '';
+      }
 
-        el.roundStatus.textContent = 'Runde registrert.';
-        showToast('Runde registrert.');
-        openScoreReminderDialog();
-      } catch(err){
-        showToast(err.message || 'Kunne ikke registrere runde.');
+      renderSetup();
+      show('viewSetup');
+    }
+
+    function resetRound(){
+      store(DRAFT_KEY, null);
+      state.scores = {};
+      state.setup.date = todayLocal();
+      state.setup.format = 'full';
+      $('draftNotice').innerHTML = '';
+    }
+
+    function teeOptions(){
+      return teeData.filter(t => t.course === state.setup.course && t.gender === gender());
+    }
+
+    function renderSetup(){
+      $('courseChoices').innerHTML = COURSE_ORDER.map(c => {
+        const holes = getCourseHoles(c);
+        const par = holes.reduce((s,h) => s + h.par, 0);
+        return `<button type="button" class="choice" data-course="${esc(c)}" aria-pressed="${c === state.setup.course}">${esc(c.replace(' GK',''))}<small>par ${par}</small></button>`;
+      }).join('');
+
+      const opts = teeOptions();
+      if(!opts.some(t => String(t.tee) === String(state.setup.tee) && t.courseRating != null)){
+        const remembered = (load(PREFS_KEY) || {}).teeByCourse?.[state.setup.course];
+        const usable = opts.filter(t => t.courseRating != null);
+        state.setup.tee = usable.some(t => String(t.tee) === String(remembered)) ? remembered : (usable[0] ? String(usable[0].tee) : '');
+      }
+      $('teeChoices').innerHTML = opts.length
+        ? opts.map(t => {
+            const missing = t.courseRating == null || t.slope == null;
+            return `<button type="button" class="choice" data-tee="${esc(t.tee)}" aria-pressed="${String(t.tee) === String(state.setup.tee)}" ${missing ? 'disabled title="Mangler course rating/slope"' : ''}>${esc(t.tee)}<small>${missing ? 'mangler data' : `CR ${String(t.courseRating).replace('.', ',')} · S ${t.slope}`}</small></button>`;
+          }).join('')
+        : `<span class="muted">Ingen teesteder for valgt bane.</span>`;
+
+      $('formatChoices').querySelectorAll('[data-format]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.format === state.setup.format)));
+      $('roundHcp').value = state.setup.hcp;
+      $('roundDate').value = state.setup.date;
+      $('roundMarker').value = state.setup.marker;
+      updateTeeInfo();
+    }
+
+    function updateTeeInfo(){
+      const tee = currentTee();
+      const ph = playingHcp();
+      if(!tee){ $('teeInfo').textContent = 'Velg bane og teested.'; return; }
+      if(tee.courseRating == null){ $('teeInfo').textContent = 'Valgt tee mangler course rating eller slope.'; return; }
+
+      let strokeHoles = '';
+      if(ph !== null){
+        const holes = getCourseHoles(state.setup.course).filter(h => playedHoleNumbers().includes(h.hole));
+        const total = holes.reduce((s,h) => s + strokesReceivedOnHole(ph, h.index), 0);
+        strokeHoles = `<span>Du får <b>${total}</b> slag${state.setup.format !== 'full' ? ' på 9 hull' : ''}</span>`;
+      }
+      $('teeInfo').innerHTML = `
+        <span>Spillehandicap <b>${ph === null ? '—' : ph}</b></span>
+        ${strokeHoles}
+        <span>Par ${tee.coursePar} · CR ${String(tee.courseRating).replace('.', ',')} · Slope ${tee.slope}</span>`;
+    }
+
+    function readSetupInputs(){
+      state.setup.hcp = $('roundHcp').value.trim();
+      state.setup.date = $('roundDate').value;
+      state.setup.marker = $('roundMarker').value.trim();
+    }
+
+    function validateSetup(){
+      readSetupInputs();
+      const tee = currentTee();
+      if(!tee || tee.courseRating == null) return 'Velg et teested.';
+      if(parseHcp(state.setup.hcp) === null) return 'Skriv inn handicap (mellom 0 og 54), f.eks. 18,4.';
+      if(!state.setup.date) return 'Velg dato.';
+      if(state.setup.date > todayLocal()) return 'Datoen kan ikke være frem i tid.';
+      if(!state.setup.marker) return 'Skriv inn navnet på markøren.';
+      return null;
+    }
+
+    function rememberSetup(){
+      const prefs = load(PREFS_KEY) || {};
+      prefs.course = state.setup.course;
+      prefs.tee = state.setup.tee;
+      prefs.marker = state.setup.marker;
+      prefs.hcp = state.setup.hcp;
+      prefs.teeByCourse = { ...(prefs.teeByCourse || {}), [state.setup.course]: state.setup.tee };
+      store(PREFS_KEY, prefs);
+    }
+
+    /* ---------- Steg 2: scorekort ---------- */
+    function holeInfo(no){ return getCourseHoles(state.setup.course).find(h => h.hole === no); }
+    function allEntered(){ return playedHoleNumbers().every(n => Number(state.scores[n]) >= 1); }
+    function nextOpenHole(from){
+      const list = playedHoleNumbers();
+      const start = list.indexOf(from);
+      for(let i = 1; i <= list.length; i++){
+        const n = list[(start + i) % list.length];
+        if(!(Number(state.scores[n]) >= 1)) return n;
+      }
+      return null;
+    }
+
+    function goScore(){
+      const err = validateSetup();
+      if(err){ renderSetup(); show('viewSetup'); showToast(err, true); return; }
+      rememberSetup();
+      // Fjern slag fra hull som ikke spilles i valgt format
+      const list = playedHoleNumbers();
+      Object.keys(state.scores).forEach(k => { if(!list.includes(Number(k))) delete state.scores[k]; });
+      if(!list.includes(state.hole)) state.hole = list[0];
+      if(state.scores[state.hole] && !allEntered()) state.hole = nextOpenHole(state.hole) ?? state.hole;
+      $('draftNotice').innerHTML = '';
+      saveDraft('score');
+      renderHole();
+      show('viewScore');
+    }
+
+    function relName(d){
+      return d <= -3 ? 'Albatross' : d === -2 ? 'Eagle' : d === -1 ? 'Birdie' : d === 0 ? 'Par' : d === 1 ? 'Bogey' : d === 2 ? 'Dobbel' : `+${d}`;
+    }
+    function markClass(gross, par){
+      if(!gross) return 's-empty';
+      const d = gross - par;
+      return d <= -2 ? 's-eagle' : d === -1 ? 's-birdie' : d === 1 ? 's-bogey' : d >= 2 ? 's-double' : '';
+    }
+
+    function runningTotals(){
+      const ph = playingHcp() ?? 0;
+      let gross = 0, par = 0, netRel = 0, n = 0;
+      for(const no of playedHoleNumbers()){
+        const g = Number(state.scores[no]);
+        if(!(g >= 1)) continue;
+        const h = holeInfo(no);
+        const st = strokesReceivedOnHole(ph, h.index);
+        const adj = Math.min(g, h.par + 2 + st);
+        gross += g; par += h.par; netRel += adj - st - h.par; n++;
+      }
+      return { gross, par, netRel, n };
+    }
+
+    function renderHole(animate){
+      const h = holeInfo(state.hole);
+      const list = playedHoleNumbers();
+      const ph = playingHcp() ?? 0;
+      const strokes = strokesReceivedOnHole(ph, h.index);
+      const pos = list.indexOf(state.hole) + 1;
+
+      $('holeNo').innerHTML = `<small>Hull ${pos} av ${list.length}</small>${h.hole}`;
+      $('holeFacts').innerHTML = `<div><b>Par ${h.par}</b></div><div>Index ${h.index}</div>
+        <div>${strokes ? `<span class="strokes">${'<i></i>'.repeat(strokes)}</span> ${strokes} slag` : 'Ingen slag'}</div>`;
+
+      const t = runningTotals();
+      $('running').innerHTML = `
+        <div><small>Ført</small><b>${t.n}/${list.length}</b></div>
+        <div><small>Brutto</small><b>${t.n ? t.gross : '–'}</b></div>
+        <div><small>Netto</small><b class="${t.n ? scoreClass(t.netRel) : ''}">${t.n ? scoreText(t.netRel) : '–'}</b></div>`;
+
+      const current = Number(state.scores[h.hole]) || 0;
+      const big = state.bigPad ?? (current >= 10);
+      const nums = big ? [10,11,12,13,14,15] : [1,2,3,4,5,6,7,8,9];
+      $('keypad').innerHTML = nums.map(n => {
+        const d = n - h.par;
+        const cls = [d === 0 ? 'par' : '', d === -1 ? 'birdie' : '', d <= -2 ? 'eagle' : '', n === current ? 'selected' : ''].join(' ');
+        const label = n === 1 ? 'HIO' : relName(d);
+        return `<button type="button" class="key ${cls}" data-score="${n}">${n}<small>${label}</small></button>`;
+      }).join('') + (big
+        ? `<button type="button" class="key more" data-more="0">← 1–9</button>`
+        : `<button type="button" class="key more" data-more="1">10+</button>`);
+      $('keypad').querySelector('[data-more]').style.gridColumn = 'span 3';
+
+      $('prevHoleBtn').disabled = pos === 1;
+      $('nextHoleBtn').textContent = allEntered() ? 'Til oppsummering →' : pos === list.length ? 'Til første tomme →' : 'Neste →';
+
+      renderMini($('mini'), true);
+      if(animate) $('holeCard').classList.remove('slide'), void $('holeCard').offsetWidth, $('holeCard').classList.add('slide');
+    }
+
+    function renderMini(container, interactive){
+      const list = playedHoleNumbers();
+      container.innerHTML = getCourseHoles(state.setup.course).map(h => {
+        const played = list.includes(h.hole);
+        const g = Number(state.scores[h.hole]) || 0;
+        const cls = [!played ? 'skip' : '', interactive && h.hole === state.hole ? 'current' : ''].join(' ');
+        return `<button type="button" class="${cls}" data-hole="${h.hole}" ${!played || !interactive ? 'tabindex="-1"' : ''} aria-label="Hull ${h.hole}, par ${h.par}${g ? ', ' + g + ' slag' : ''}">
+          <i>${h.hole}</i><b class="${played ? markClass(g, h.par) : 's-empty'}">${played ? (g || '·') : '–'}</b></button>`;
+      }).join('');
+    }
+
+    function setScore(n){
+      const no = state.hole;
+      state.scores[no] = n;
+      saveDraft('score');
+      if(navigator.vibrate) try{ navigator.vibrate(12); }catch(e){}
+
+      const btn = $('keypad').querySelector(`[data-score="${n}"]`);
+      $('keypad').querySelectorAll('.key').forEach(k => k.classList.remove('selected'));
+      if(btn){ btn.classList.add('selected','pop'); }
+
+      clearTimeout(setScore._t);
+      setScore._t = setTimeout(() => {
+        if(state.hole !== no) return;
+        const next = nextOpenHole(no);
+        if(next === null){ goSummary(); return; }
+        state.hole = next;
+        state.bigPad = null;
+        renderHole(true);
+      }, 260);
+    }
+
+    function goHole(delta){
+      const list = playedHoleNumbers();
+      const i = list.indexOf(state.hole) + delta;
+      if(delta > 0 && (allEntered() || i >= list.length)){
+        const open = nextOpenHole(state.hole);
+        if(open === null){ goSummary(); return; }
+        state.hole = open;
+      } else if(i >= 0 && i < list.length){
+        state.hole = list[i];
+      }
+      state.bigPad = null;
+      saveDraft('score');
+      renderHole(true);
+    }
+
+    /* ---------- Steg 3: oppsummering ---------- */
+    function buildRound(){
+      const grossByHole = {};
+      for(const no of playedHoleNumbers()) grossByHole[no] = Number(state.scores[no]);
+      return computeRoundResult({
+        player: state.profile,
+        marker: state.setup.marker,
+        date: state.setup.date,
+        course: state.setup.course,
+        tee: state.setup.tee,
+        format: state.setup.format,
+        handicapIndex: parseHcp(state.setup.hcp),
+        grossByHole
+      });
+    }
+
+    function goSummary(){
+      let round;
+      try{ round = buildRound(); }
+      catch(err){ showToast(err.message, true); return; }
+
+      saveDraft('summary');
+      const formatTxt = state.setup.format === 'front' ? 'Front 9' : state.setup.format === 'back' ? 'Back 9' : '18 hull';
+      const [y,m,d] = round.date.split('-');
+      $('sumMeta').textContent = `${round.course} · tee ${round.tee} · ${formatTxt} · ${d}.${m}.${y} · markør ${round.marker}`;
+      $('sumTotals').innerHTML = `
+        <div><small>Brutto</small><b>${round.gross_total}</b></div>
+        <div><small>Netto</small><b class="${scoreClass(round.score_relative)}">${scoreText(round.score_relative)}</b></div>
+        <div><small>Sp.hcp</small><b>${round.playing_handicap}</b></div>`;
+      renderMini($('sumCard'), false);
+      $('sumCard').querySelectorAll('button').forEach(b => b.removeAttribute('tabindex'));
+      $('scoreConfirmation').checked = false;
+      show('viewSummary');
+    }
+
+    async function onSave(){
+      if(!state.profile){ showToast('Du må være logget inn og ha spillerprofil.', true); return; }
+      if(!$('scoreConfirmation').checked){ showToast('Bekreft at scoren også er registrert i Golfbox.', true); $('scoreConfirmation').focus(); return; }
+
+      let round;
+      try{ round = buildRound(); }
+      catch(err){ showToast(err.message, true); return; }
+
+      $('saveBtn').disabled = true;
+      $('saveBtn').textContent = 'Lagrer …';
+      const { error } = await supabaseClient.from('rounds').insert(round);
+      $('saveBtn').disabled = false;
+      $('saveBtn').textContent = 'Lagre runde';
+
+      if(error){ showToast('Lagring feilet: ' + error.message, true); return; }
+
+      store(DRAFT_KEY, null);
+      $('doneScore').innerHTML = `<span class="${scoreClass(round.score_relative)}">${scoreText(round.score_relative)}</span>`;
+      $('doneText').textContent = `Netto på ${round.course}, ${round.gross_total} slag brutto.`;
+      show('viewDone');
+      showPlacement(round);
+    }
+
+    async function showPlacement(round){
+      // Hvor havner runden på månedens leaderboard?
+      const { data } = await supabaseClient.from('rounds').select('player_id,score_relative,handicap_index,net_total,date').eq('month_key', round.month_key);
+      if(!data || !data.length) return;
+      const best = new Map();
+      const cmp = (a,b) => a.score_relative - b.score_relative || Number(a.handicap_index) - Number(b.handicap_index) || a.net_total - b.net_total || String(a.date).localeCompare(String(b.date));
+      for(const r of data){ const c = best.get(r.player_id); if(!c || cmp(r,c) < 0) best.set(r.player_id, r); }
+      const sorted = [...best.values()].sort(cmp);
+      const pos = sorted.findIndex(r => r.player_id === round.player_id) + 1;
+      if(pos > 0){
+        const mine = best.get(round.player_id);
+        const isThis = mine.score_relative === round.score_relative;
+        $('doneText').textContent += isThis
+          ? ` Du ligger nå på ${pos}. plass av ${sorted.length} i ${formatMonthKey(round.month_key).toLowerCase()}${pos === 1 ? ' 🏆' : ''}.`
+          : ` Din beste runde i ${formatMonthKey(round.month_key).toLowerCase()} gir fortsatt ${pos}. plass av ${sorted.length}.`;
       }
     }
 
-    function showToast(message){
-      el.toast.textContent = message;
-      el.toast.classList.add('show');
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => el.toast.classList.remove('show'), 2200);
-    }
+    /* ---------- Hendelser ---------- */
+    $('authForm').addEventListener('submit', onLogin);
+    $('signupBtn').addEventListener('click', onSignup);
+    $('logoutBtn').addEventListener('click', onLogout);
+    $('editProfileBtn').addEventListener('click', () => openProfile(false));
+    $('cancelProfileBtn').addEventListener('click', () => refreshAuth());
+    $('profileForm').addEventListener('submit', onSaveProfile);
+    $('genderChoices').addEventListener('click', e => { const b = e.target.closest('[data-gender]'); if(b) setGender(b.dataset.gender); });
 
-    refreshAuth();
+    $('courseChoices').addEventListener('click', e => {
+      const b = e.target.closest('[data-course]'); if(!b) return;
+      readSetupInputs();
+      if(state.setup.course !== b.dataset.course){ state.setup.course = b.dataset.course; state.setup.tee = ''; state.scores = {}; }
+      renderSetup();
+    });
+    $('teeChoices').addEventListener('click', e => {
+      const b = e.target.closest('[data-tee]'); if(!b || b.disabled) return;
+      readSetupInputs(); state.setup.tee = b.dataset.tee; renderSetup();
+    });
+    $('formatChoices').addEventListener('click', e => {
+      const b = e.target.closest('[data-format]'); if(!b) return;
+      readSetupInputs(); state.setup.format = b.dataset.format; renderSetup();
+    });
+    $('roundHcp').addEventListener('input', () => { state.setup.hcp = $('roundHcp').value; updateTeeInfo(); });
+    $('startBtn').addEventListener('click', goScore);
+
+    $('keypad').addEventListener('click', e => {
+      const more = e.target.closest('[data-more]');
+      if(more){ state.bigPad = more.dataset.more === '1'; renderHole(); return; }
+      const k = e.target.closest('[data-score]');
+      if(k) setScore(Number(k.dataset.score));
+    });
+    $('prevHoleBtn').addEventListener('click', () => goHole(-1));
+    $('nextHoleBtn').addEventListener('click', () => goHole(1));
+    $('mini').addEventListener('click', e => {
+      const b = e.target.closest('[data-hole]'); if(!b || b.classList.contains('skip')) return;
+      state.hole = Number(b.dataset.hole); state.bigPad = null; saveDraft('score'); renderHole(true);
+    });
+    $('backToSetupBtn').addEventListener('click', () => { renderSetup(); show('viewSetup'); });
+    $('sumCard').addEventListener('click', e => {
+      const b = e.target.closest('[data-hole]'); if(!b || b.classList.contains('skip')) return;
+      state.hole = Number(b.dataset.hole); state.bigPad = null; saveDraft('score'); renderHole(); show('viewScore');
+    });
+    $('editScoresBtn').addEventListener('click', () => { saveDraft('score'); renderHole(); show('viewScore'); });
+    $('saveBtn').addEventListener('click', onSave);
+    $('newRoundBtn').addEventListener('click', () => { resetRound(); prepareRound(); });
+
+    // Tastatur: tall 1–9 fører slag, piltaster bytter hull
+    document.addEventListener('keydown', e => {
+      if($('viewScore').classList.contains('hidden') || e.target.matches('input,textarea,select')) return;
+      if(/^[1-9]$/.test(e.key)){ e.preventDefault(); setScore(Number(e.key)); }
+      else if(e.key === 'ArrowLeft'){ goHole(-1); }
+      else if(e.key === 'ArrowRight'){ goHole(1); }
+    });
+
+    refreshAuth().catch(err => { console.error(err); showToast('Noe gikk galt ved innlasting. Last siden på nytt.', true); });
   </script>
 </body>
 </html>

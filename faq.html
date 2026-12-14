@@ -218,6 +218,8 @@
       box-shadow:0 10px 22px rgba(0,0,0,.08);
     }
 
+    .shot.phone img{max-width:300px;margin:0 auto}
+    .two-col .step-card{margin:0}
     .shot figcaption{
       text-align:center;
       color:var(--muted);
@@ -290,24 +292,37 @@
       }
     }
   </style>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/icon-180.png">
+  <link rel="icon" type="image/png" href="assets/icon-192.png">
+  <meta name="theme-color" content="#163949">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="ACEL CUP">
+  <link rel="stylesheet" href="assets/cup.css">
+  <script src="assets/cup.js" defer></script>
 </head>
 <body>
-  <nav class="container-fluid">
-    <ul>
-      <li>
-        <strong class="font-normal">
-          <span style="color:#E30613">ACEL</span>
-          <span style="color:#020A3A">CUP</span>
-        </strong>
-      </li>
-    </ul>
-    <ul>
-      <li><a href="index.html">Leaderboard</a></li>
-      <li><a href="eclectic.html">Eclectic</a></li>
-      <li><a href="register.html">Registrer Runde</a></li>
-      <li><a href="faq.html">FAQ</a></li>
-      <li><a href="admin.html">Admin</a></li>
-    </ul>
+  <header class="cup-header">
+    <div class="cup-header__inner">
+      <a class="cup-logo" href="index.html" aria-label="ACEL CUP – forsiden"><span class="cup-logo__acel">ACEL</span><span class="cup-logo__cup">CUP</span></a>
+      <nav class="cup-links" aria-label="Hovedmeny">
+        <a href="index.html" data-page="index">Leaderboard</a>
+        <a href="eclectic.html" data-page="eclectic">Eclectic</a>
+        <a href="regler.html" data-page="regler">Regler</a>
+        <a href="faq.html" data-page="faq">FAQ</a>
+      </nav>
+      <div class="cup-actions">
+        <a class="cup-account" href="register.html#auth" data-auth-link data-auth-label>Logg inn</a>
+        <a class="cup-cta" href="register.html" data-page="register">+ Registrer runde</a>
+      </div>
+    </div>
+  </header>
+  <nav class="cup-tabbar" aria-label="Snarveier">
+    <a href="index.html" data-page="index"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Tabell</a>
+    <a href="eclectic.html" data-page="eclectic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Eclectic</a>
+    <a href="register.html" class="cup-tabbar__main" data-page="register"><span>+</span>Registrer</a>
+    <a href="faq.html" data-page="faq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg>Hjelp</a>
+    <a href="register.html#auth" data-auth-link><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span data-auth-label>Logg inn</span></a>
   </nav>
 
   <main class="container">
@@ -326,87 +341,58 @@
         <h2 class="section-title">Opprette ny bruker</h2>
         <div class="rule"></div>
         <p class="section-copy">
-          Følg stegene under for å opprette konto, logge inn og lagre spillerprofil.
+          Du oppretter konto én gang. Etterpå holder det å logge inn, og siden husker deg.
         </p>
 
         <article class="step-card">
           <div class="step-header">
             <span class="step-number">1</span>
-            <h3 class="step-title">Trykk på Logg inn</h3>
+            <h3 class="step-title">Åpne innloggingen</h3>
           </div>
           <p class="step-text">
-            Start på forsiden eller på registreringssiden, og trykk på knappen <strong>Logg inn</strong> øverst til høyre.
+            Trykk <strong>Logg inn</strong> øverst til høyre på PC, eller nederst til høyre i menyen på mobil.
           </p>
           <figure class="shot">
-            <img src="faq-login.png" alt="Skjermbilde som viser hvor Logg inn-knappen ligger">
-            <figcaption>Logg inn-knappen finner du øverst til høyre.</figcaption>
+            <img src="assets/faq-meny.jpg" loading="lazy" alt="Skjermbilde av toppmenyen med Logg inn og Registrer runde">
+            <figcaption>På PC ligger Logg inn og Registrer runde øverst til høyre.</figcaption>
           </figure>
         </article>
 
-        <article class="step-card">
-          <div class="step-header">
-            <span class="step-number">2</span>
-            <h3 class="step-title">Skriv inn e-post og velg passord</h3>
-          </div>
-          <p class="step-text">
-            Skriv inn e-postadressen din og velg et passord på minst 6 tegn.
-          </p>
-          <figure class="shot">
-            <img src="faq-opprett-konto.png" alt="Skjermbilde av innlogging og opprett konto">
-            <figcaption>Fyll inn e-post og passord før du oppretter konto.</figcaption>
-          </figure>
-        </article>
+        <div class="two-col">
+          <article class="step-card">
+            <div class="step-header">
+              <span class="step-number">2</span>
+              <h3 class="step-title">Fyll inn e-post og passord, og trykk Opprett konto</h3>
+            </div>
+            <p class="step-text">
+              Skriv inn e-postadressen din og velg et passord på minst 6 tegn. Trykk deretter <strong>Opprett konto</strong>.
+              Neste gang bruker du samme e-post og passord og trykker <strong>Logg inn</strong>.
+            </p>
+            <figure class="shot phone">
+              <img src="assets/faq-login.jpg" loading="lazy" alt="Skjermbilde av innlogging og opprett konto">
+              <figcaption>Samme skjema brukes til innlogging og ny konto.</figcaption>
+            </figure>
+          </article>
 
-        <article class="step-card">
-          <div class="step-header">
-            <span class="step-number">3</span>
-            <h3 class="step-title">Trykk Opprett konto</h3>
-          </div>
-          <p class="step-text">
-            Når e-post og passord er fylt inn, trykker du på <strong>Opprett konto</strong>.
-          </p>
-          <ul class="step-list">
-            <li>Passordet må være minst 6 tegn.</li>
-            <li>Bruk samme e-postadresse som du senere vil logge inn med.</li>
-          </ul>
-        </article>
+          <article class="step-card">
+            <div class="step-header">
+              <span class="step-number">3</span>
+              <h3 class="step-title">Lag spillerprofilen</h3>
+            </div>
+            <p class="step-text">
+              Første gang du logger inn, fyller du inn fornavn og etternavn og velger <strong>Herre</strong> eller <strong>Dame</strong>. Trykk <strong>Lagre profil</strong>.
+            </p>
+            <figure class="shot phone">
+              <img src="assets/faq-profil.jpg" loading="lazy" alt="Skjermbilde av spillerprofil">
+              <figcaption>Navnet vises på leaderboardet. Herre/Dame styrer teesteder og slope.</figcaption>
+            </figure>
+          </article>
+        </div>
 
-        <article class="step-card">
-          <div class="step-header">
-            <span class="step-number">4</span>
-            <h3 class="step-title">Trykk Logg inn</h3>
-          </div>
-          <p class="step-text">
-            Når kontoen er opprettet, bruker du samme e-post og passord og trykker <strong>Logg inn</strong>.
-          </p>
-        </article>
-
-        <article class="step-card">
-          <div class="step-header">
-            <span class="step-number">5</span>
-            <h3 class="step-title">Skriv inn fornavn og etternavn</h3>
-          </div>
-          <p class="step-text">
-            Etter innlogging fyller du inn navnet ditt i spillerprofilen.
-          </p>
-          <figure class="shot">
-            <img src="faq-profil.png" alt="Skjermbilde av spillerprofil">
-            <figcaption>Fyll inn navn og velg kjønn i spillerprofilen.</figcaption>
-          </figure>
-        </article>
-
-        <article class="step-card">
-          <div class="step-header">
-            <span class="step-number">6</span>
-            <h3 class="step-title">Velg kjønn og lagre spillerprofil</h3>
-          </div>
-          <p class="step-text">
-            Velg kjønn i nedtrekkslisten og trykk deretter på <strong>Lagre spillerprofil</strong>.
-          </p>
-          <div class="highlight-box">
-            Når spillerprofilen er lagret, kan du registrere runder på kontoen din.
-          </div>
-        </article>
+        <div class="highlight-box" style="margin-top:1rem">
+          Tips: På mobil kan du legge ACEL CUP på hjemskjermen, så åpnes den som en app.
+          iPhone: Del-knappen → <strong>Legg til på Hjem-skjerm</strong>. Android: menyen ⋮ → <strong>Legg til på startskjermen</strong>.
+        </div>
       </div>
     </section>
 
@@ -415,86 +401,66 @@
         <h2 class="section-title">Levere score</h2>
         <div class="rule"></div>
         <p class="section-copy">
-          For å registrere en runde må du være innlogget og ha lagret spillerprofil.
+          Registreringen går i tre steg: velg runden, før slagene hull for hull, og sjekk og lagre.
         </p>
-
-        <article class="step-card">
-          <div class="step-header">
-            <span class="step-number">1</span>
-            <h3 class="step-title">Gå til Registrer Runde</h3>
-          </div>
-          <p class="step-text">
-            Åpne siden <strong>Registrer Runde</strong> i menyen. Du må være innlogget for å kunne sende inn score.
-          </p>
-          <figure class="shot">
-            <img src="faq-registrer-runde-1.png" alt="Skjermbilde av registrer ny runde">
-            <figcaption>Registrer runde-siden med felter for spiller, markør, bane, teested, dato, runde og handicap.</figcaption>
-          </figure>
-        </article>
 
         <div class="two-col">
           <article class="step-card">
             <div class="step-header">
-              <span class="step-number">2</span>
-              <h3 class="step-title">Fyll inn markør</h3>
+              <span class="step-number">1</span>
+              <h3 class="step-title">Velg runden</h3>
             </div>
             <p class="step-text">
-              Skriv inn navnet på markøren i feltet <strong>Markør</strong>.
+              Trykk <strong>+ Registrer runde</strong>. Velg bane, teested og om du spilte 18 hull, front 9 eller back 9.
+              Fyll inn handicapet ditt den dagen, dato og markør. Handicap og bane fra forrige runde er fylt inn for deg, så sjekk at de stemmer.
             </p>
+            <figure class="shot phone">
+              <img src="assets/faq-registrer-runde-1.jpg" loading="lazy" alt="Skjermbilde av valg av bane, tee, handicap og markør">
+              <figcaption>Spillehandicap og antall slag du får regnes ut med en gang.</figcaption>
+            </figure>
           </article>
 
           <article class="step-card">
             <div class="step-header">
-              <span class="step-number">3</span>
-              <h3 class="step-title">Velg bane, teested, dato, rundetype og handicap</h3>
+              <span class="step-number">2</span>
+              <h3 class="step-title">Før slagene hull for hull</h3>
             </div>
             <p class="step-text">
-              Fyll ut alle feltene før du går videre til hullscore:
+              Trykk på antall slag. Siden hopper selv videre til neste hull. Bruk <strong>10+</strong> hvis du trenger 10 slag eller flere.
+              Trykk på et hull i scorekortet nederst for å rette det.
             </p>
-            <ul class="step-list">
-              <li>Bane</li>
-              <li>Teested</li>
-              <li>Dato</li>
-              <li>Runde: 18 hull, front 9 eller back 9</li>
-              <li>Ditt handicap den dagen</li>
-            </ul>
+            <figure class="shot phone">
+              <img src="assets/faq-hullscore.jpg" loading="lazy" alt="Skjermbilde av tastaturet for slag per hull">
+              <figcaption>Brutto og netto oppdateres mens du fører.</figcaption>
+            </figure>
           </article>
         </div>
 
         <article class="step-card">
           <div class="step-header">
-            <span class="step-number">4</span>
-            <h3 class="step-title">Tast inn hullscorer</h3>
+            <span class="step-number">3</span>
+            <h3 class="step-title">Sjekk og lagre</h3>
           </div>
           <p class="step-text">
-            Under seksjonen <strong>Slag per Hull</strong> fyller du inn antall slag på hvert hull du har spilt.
-          </p>
-          <figure class="shot">
-            <img src="faq-hullscore.png" alt="Skjermbilde av slag per hull">
-            <figcaption>Fyll inn score på hvert hull i feltene under Slag per Hull.</figcaption>
-          </figure>
-        </article>
-
-        <article class="step-card">
-          <div class="step-header">
-            <span class="step-number">5</span>
-            <h3 class="step-title">Trykk Registrer Runde</h3>
-          </div>
-          <p class="step-text">
-            Når alle felter og hullscorer er fylt ut, trykker du på <strong>Registrer Runde</strong> nederst på siden.
+            Til slutt ser du brutto, netto og hele scorekortet. Bekreft at scoren også er registrert i Golfbox, og trykk <strong>Lagre runde</strong>.
+            Du får se med en gang hvor du ligger på månedens leaderboard.
           </p>
           <div class="highlight-box">
-            Kontroller gjerne bane, teested og handicap en ekstra gang før du sender inn runden.
+            Går telefonen i dvale eller siden lukkes midt i runden, blir slagene tatt vare på. Åpne Registrer runde igjen, så fortsetter du der du slapp.
           </div>
         </article>
       </div>
     </section>
   </main>
-
-  <div class="footer-band">
-    <a href="regler.html">Regler</a> |
-    <a href="kontakt.html">Kontakt</a> |
-    <a href="personvern.html">Personvern</a>
-  </div>
+  <footer class="cup-footer">
+    <nav aria-label="Bunnmeny">
+      <a href="regler.html">Regler</a>
+      <a href="faq.html">FAQ</a>
+      <a href="kontakt.html">Kontakt</a>
+      <a href="personvern.html">Personvern</a>
+      <a href="admin.html">Admin</a>
+    </nav>
+    <small>ACEL CUP · golfserien for ACEL</small>
+  </footer>
 </body>
 </html>
