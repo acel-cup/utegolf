@@ -201,6 +201,25 @@
     .toast.show{opacity:1;transform:translate(-50%,0)}
     .toast.error{background:#7a1f2b}
 
+    /* Les fra skjermbilde */
+    .scan{
+      display:flex;align-items:center;gap:14px;background:#fffdf8;border:1.5px dashed var(--gold);
+      border-radius:14px;padding:14px 16px;margin:0 0 16px;cursor:pointer;
+    }
+    .scan svg{flex:0 0 auto;width:38px;height:38px;color:var(--green2)}
+    .scan b{display:block;color:#183b30;font-size:1.02rem}
+    .scan span{font-size:.88rem;color:var(--muted)}
+    .scan input{display:none}
+    .scan-progress{margin:0 0 16px;background:#fffdf8;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+    .scan-progress .bar{height:8px;border-radius:8px;background:#ece3d0;overflow:hidden;margin-top:8px}
+    .scan-progress .bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
+    .scan-note{font-size:.92rem;background:#fff4e0;border:1px solid #e9c98a;border-radius:10px;padding:.65rem .8rem;margin:0 0 12px;color:#5c4a22}
+    .scan-note button{width:auto;margin:0;padding:0;background:none;border:0;color:var(--green2);font-weight:700;text-decoration:underline;font-size:inherit}
+    .shots{display:flex;gap:8px;overflow-x:auto;margin:0 0 12px;padding-bottom:4px}
+    .shots img{height:300px;width:auto;border-radius:10px;border:1px solid var(--line);flex:0 0 auto}
+    .mini button.check{border-color:#e39b2d;background:#fff1da}
+    .mini button.check i::after{content:" ?";color:#c47a12;font-weight:800}
+
     @media (max-width:560px){
       main.container{padding:12px 10px 1rem}
       .card{padding:16px 14px;border-radius:12px}
@@ -211,6 +230,7 @@
     }
     @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
   </style>
+  <script src="assets/scorecard-ocr.js"></script>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="assets/icon-180.png">
   <link rel="icon" type="image/png" href="assets/icon-192.png">
@@ -302,6 +322,15 @@
       <div class="steps" aria-hidden="true"><span class="on"></span><span></span><span></span></div>
       <h1 class="page-title">Ny runde</h1>
       <div id="draftNotice"></div>
+      <label class="scan" for="scanInput" id="scanBox">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 8h2M7 12h10M7 16h6"/><path d="M15 7.5l1.5 1.5L19 6.5"/></svg>
+        <div>
+          <b>Hent slag fra skjermbilder</b>
+          <span>Ta skjermbilde av scorekortet i Gimmie eller GolfBox. Er det langt, tar du flere bilder og velger alle.</span>
+        </div>
+        <input type="file" id="scanInput" accept="image/*" multiple>
+      </label>
+      <div class="scan-progress hidden" id="scanProgress"><span id="scanMsg">Leser …</span><div class="bar"><i id="scanBar"></i></div></div>
       <div class="card">
         <span class="field-label">Bane</span>
         <div class="choices" id="courseChoices" role="group" aria-label="Bane"></div>
@@ -340,6 +369,8 @@
     <!-- Steg 2: Scorekort -->
     <section id="viewScore" class="hidden">
       <div class="steps" aria-hidden="true"><span class="on"></span><span class="on"></span><span></span></div>
+      <div id="scanNote"></div>
+      <div class="shots hidden" id="shots"></div>
       <div class="card" id="holeCard">
         <div class="hole-head">
           <div class="hole-no" id="holeNo"><small>Hull</small>1</div>
@@ -553,7 +584,9 @@
       setup: { course: COURSE_ORDER[0], tee: '', format: 'full', hcp: '', date: todayLocal(), marker: '' },
       scores: {},          // { hullnr: slag }
       hole: 1,             // gjeldende hull
-      lastRound: null
+      lastRound: null,
+      check: {},           // hull lest fra skjermbilde som bør kontrolleres
+      shots: []            // bilde-URL-er fra skjermbildene (bare i denne økten)
     };
 
     const $ = id => document.getElementById(id);
@@ -695,7 +728,7 @@
     }
 
     function saveDraft(step){
-      store(DRAFT_KEY, { setup: state.setup, scores: state.scores, hole: state.hole, step, user: state.session?.user?.id, savedAt: Date.now() });
+      store(DRAFT_KEY, { setup: state.setup, scores: state.scores, check: state.check, hole: state.hole, step, user: state.session?.user?.id, savedAt: Date.now() });
     }
 
     /* ---------- Innlogging og profil ---------- */
@@ -814,6 +847,7 @@
       if(fresh){
         state.setup = { ...state.setup, ...draft.setup };
         state.scores = draft.scores || {};
+        state.check = draft.check || {};
         state.hole = draft.hole || playedHoleNumbers()[0];
         const done = Object.keys(state.scores).length;
         $('draftNotice').innerHTML = `<p class="note">Du har en påbegynt runde på ${esc(state.setup.course)} (${done} hull ført).
@@ -850,6 +884,10 @@
     function resetRound(){
       store(DRAFT_KEY, null);
       state.scores = {};
+      state.check = {};
+      state.shots.forEach(u => URL.revokeObjectURL(u));
+      state.shots = [];
+      state.fromScan = false;
       state.setup.date = todayLocal();
       state.setup.format = 'full';
       $('draftNotice').innerHTML = '';
@@ -939,7 +977,7 @@
       const start = list.indexOf(from);
       for(let i = 1; i <= list.length; i++){
         const n = list[(start + i) % list.length];
-        if(!(Number(state.scores[n]) >= 1)) return n;
+        if(!(Number(state.scores[n]) >= 1) || state.check[n]) return n;
       }
       return null;
     }
@@ -952,7 +990,7 @@
       const list = playedHoleNumbers();
       Object.keys(state.scores).forEach(k => { if(!list.includes(Number(k))) delete state.scores[k]; });
       if(!list.includes(state.hole)) state.hole = list[0];
-      if(state.scores[state.hole] && !allEntered()) state.hole = nextOpenHole(state.hole) ?? state.hole;
+      if(state.scores[state.hole] && !state.check[state.hole] && !allEntered()) state.hole = nextOpenHole(state.hole) ?? state.hole;
       $('draftNotice').innerHTML = '';
       saveDraft('score');
       renderHole();
@@ -1015,6 +1053,7 @@
       $('prevHoleBtn').disabled = pos === 1;
       $('nextHoleBtn').textContent = allEntered() ? 'Til oppsummering →' : pos === list.length ? 'Til første tomme →' : 'Neste →';
 
+      renderScanNote();
       renderMini($('mini'), true);
       if(animate) $('holeCard').classList.remove('slide'), void $('holeCard').offsetWidth, $('holeCard').classList.add('slide');
     }
@@ -1024,7 +1063,7 @@
       container.innerHTML = getCourseHoles(state.setup.course).map(h => {
         const played = list.includes(h.hole);
         const g = Number(state.scores[h.hole]) || 0;
-        const cls = [!played ? 'skip' : '', interactive && h.hole === state.hole ? 'current' : ''].join(' ');
+        const cls = [!played ? 'skip' : '', interactive && h.hole === state.hole ? 'current' : '', played && state.check[h.hole] ? 'check' : ''].join(' ');
         return `<button type="button" class="${cls}" data-hole="${h.hole}" ${!played || !interactive ? 'tabindex="-1"' : ''} aria-label="Hull ${h.hole}, par ${h.par}${g ? ', ' + g + ' slag' : ''}">
           <i>${h.hole}</i><b class="${played ? markClass(g, h.par) : 's-empty'}">${played ? (g || '·') : '–'}</b></button>`;
       }).join('');
@@ -1033,6 +1072,7 @@
     function setScore(n){
       const no = state.hole;
       state.scores[no] = n;
+      delete state.check[no];
       saveDraft('score');
       if(navigator.vibrate) try{ navigator.vibrate(12); }catch(e){}
 
@@ -1066,6 +1106,86 @@
       renderHole(true);
     }
 
+    /* ---------- Les fra skjermbilder ---------- */
+    function renderScanNote(){
+      const list = playedHoleNumbers();
+      const missing = list.filter(n => !(Number(state.scores[n]) >= 1));
+      const unsure = list.filter(n => state.check[n] && Number(state.scores[n]) >= 1);
+      if(!state.fromScan || (!missing.length && !unsure.length)){
+        $('scanNote').innerHTML = state.fromScan && !missing.length && !unsure.length
+          ? `<p class="scan-note">Alle hull er lest fra skjermbildet. Sjekk dem mot bildet før du lagrer.${state.shots.length ? ' <button type="button" data-toggle-shots>Vis bildene</button>' : ''}</p>` : '';
+        return;
+      }
+      const parts = [];
+      if(unsure.length) parts.push(`kontroller hull ${unsure.join(', ')} (merket med ?)`);
+      if(missing.length) parts.push(`fyll inn hull ${missing.join(', ')}`);
+      $('scanNote').innerHTML = `<p class="scan-note">Lest fra skjermbilde: ${parts.join(' og ')}. Siden hopper til disse hullene.${state.shots.length ? ' <button type="button" data-toggle-shots>Vis bildene</button>' : ''}</p>`;
+    }
+
+    async function onScan(files){
+      if(!files.length) return;
+      readSetupInputs();
+      const box = $('scanProgress');
+      box.classList.remove('hidden');
+      $('scanBox').classList.add('hidden');
+      const setMsg = (msg, frac) => {
+        if(msg) $('scanMsg').textContent = msg;
+        if(frac != null) $('scanBar').style.width = Math.round(frac * 100) + '%';
+      };
+      try{
+        const res = await CUPScan.readImages(files, course => getCourseHoles(course || state.setup.course), state.profile?.name, setMsg);
+
+        if(res.course && res.course !== state.setup.course){ state.setup.course = res.course; state.setup.tee = ''; }
+        if(res.date && res.date <= todayLocal()) state.setup.date = res.date;
+
+        const holesFound = Object.keys(res.scores).map(Number);
+        const front = holesFound.filter(h => h <= 9).length, back = holesFound.filter(h => h >= 10).length;
+        state.setup.format = back === 0 && front > 0 ? 'front' : front === 0 && back > 0 ? 'back' : 'full';
+
+        state.scores = {};
+        state.check = {};
+        for(const [h, v] of Object.entries(res.scores)){
+          state.scores[h] = v.score;
+          if(!v.sure) state.check[h] = true;
+        }
+        state.shots.forEach(u => URL.revokeObjectURL(u));
+        state.shots = [...files].map(f => URL.createObjectURL(f));
+        state.fromScan = true;
+        renderShots(false);
+
+        const n = Object.keys(state.scores).length;
+        const total = playedHoleNumbers().length;
+        renderSetup();
+        if(!n){
+          showToast('Fant ingen slag i bildene. Prøv et skarpere skjermbilde, eller før slagene selv.', true);
+          state.fromScan = false;
+          return;
+        }
+        const err = validateSetup();
+        if(err){
+          showToast(`Fant slag på ${n} av ${total} hull. ${err} Trykk deretter Start scorekort.`, true);
+          return;
+        }
+        state.hole = playedHoleNumbers().find(h => !(state.scores[h] >= 1) || state.check[h]) ?? playedHoleNumbers()[0];
+        showToast(`Fant slag på ${n} av ${total} hull${res.course ? ' · ' + res.course : ''}.`);
+        if(allEntered() && !Object.keys(state.check).length) goScore(), goSummary();
+        else goScore();
+      } catch(err){
+        console.error(err);
+        showToast(err.message || 'Klarte ikke å lese bildene.', true);
+      } finally {
+        box.classList.add('hidden');
+        $('scanBox').classList.remove('hidden');
+        $('scanInput').value = '';
+        setMsg('Leser …', 0);
+      }
+    }
+
+    function renderShots(show){
+      $('shots').innerHTML = state.shots.map((u, i) => `<img src="${u}" alt="Skjermbilde ${i + 1} av scorekortet">`).join('');
+      $('shots').classList.toggle('hidden', !show || !state.shots.length);
+    }
+
     /* ---------- Steg 3: oppsummering ---------- */
     function buildRound(){
       const grossByHole = {};
@@ -1096,6 +1216,9 @@
         <div><small>Netto</small><b class="${scoreClass(round.score_relative)}">${scoreText(round.score_relative)}</b></div>
         <div><small>Sp.hcp</small><b>${round.playing_handicap}</b></div>`;
       renderMini($('sumCard'), false);
+      const unsure = playedHoleNumbers().filter(n => state.check[n]);
+      if(unsure.length) $('sumMeta').textContent += ` · kontroller hull ${unsure.join(', ')}`;
+      if(state.fromScan) $('sumMeta').textContent += ' · lest fra skjermbilde, sjekk mot bildet';
       $('sumCard').querySelectorAll('button').forEach(b => b.removeAttribute('tabindex'));
       $('scoreConfirmation').checked = false;
       show('viewSummary');
@@ -1167,6 +1290,13 @@
     });
     $('roundHcp').addEventListener('input', () => { state.setup.hcp = $('roundHcp').value; updateTeeInfo(); });
     $('startBtn').addEventListener('click', goScore);
+    $('scanInput').addEventListener('change', e => onScan([...e.target.files]));
+    $('scanNote').addEventListener('click', e => {
+      if(!e.target.closest('[data-toggle-shots]')) return;
+      const show = $('shots').classList.contains('hidden');
+      renderShots(show);
+      e.target.textContent = show ? 'Skjul bildene' : 'Vis bildene';
+    });
 
     $('keypad').addEventListener('click', e => {
       const more = e.target.closest('[data-more]');
