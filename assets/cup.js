@@ -52,3 +52,49 @@
   else updateNav();
   window.addEventListener('storage', updateNav);
 })();
+
+/* ---------- Sesong og baneåpning ----------
+   data/baneapning.json styrer hvilken sesong som vises og nedtellingen til baneåpning.
+   Filen oppdateres når nye åpningsdatoer blir kjent. */
+(function(){
+  const CUP = window.CUP = window.CUP || {};
+  let configPromise = null;
+
+  CUP.loadSeasonConfig = function(){
+    if(!configPromise){
+      configPromise = fetch('data/baneapning.json', { cache: 'no-cache' })
+        .then(r => r.ok ? r.json() : null)
+        .catch(() => null)
+        .then(cfg => cfg || { sesong: new Date().getFullYear(), baner: [] });
+    }
+    return configPromise;
+  };
+
+  const yearOf = r => Number(String(r?.date || '').slice(0, 4)) || null;
+  CUP.yearOf = yearOf;
+
+  CUP.seasonYears = function(rounds, cfg){
+    const years = new Set((rounds || []).map(yearOf).filter(Boolean));
+    if(cfg?.sesong) years.add(Number(cfg.sesong));
+    return [...years].sort((a, b) => b - a);
+  };
+
+  // Velger sesong: ?sesong= i adressen, ellers inneværende sesong hvis den har runder, ellers siste sesong med runder.
+  CUP.pickSeason = function(rounds, cfg){
+    const fromUrl = Number(new URLSearchParams(location.search).get('sesong'));
+    if(fromUrl) return fromUrl;
+    const current = Number(cfg?.sesong) || new Date().getFullYear();
+    const years = new Set((rounds || []).map(yearOf).filter(Boolean));
+    if(years.has(current) || !years.size) return current;
+    return Math.max(...years);
+  };
+
+  CUP.daysUntil = function(isoDate){
+    if(!isoDate) return null;
+    const [y, m, d] = isoDate.split('-').map(Number);
+    const target = new Date(y, m - 1, d);
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.round((target - today) / 86400000);
+  };
+})();

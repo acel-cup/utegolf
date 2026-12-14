@@ -58,6 +58,37 @@
     .hero-band__facts{display:flex;flex-wrap:wrap;gap:.4rem 1.4rem;font-size:.98rem}
     .hero-band__facts b{color:#fff;font-variant-numeric:tabular-nums}
 
+    /* ---------- Nedtelling til baneåpning ---------- */
+    .opening{
+      display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px 28px;align-items:center;
+      background:linear-gradient(135deg,#fffaf0,#f3e6c6);border:1px solid var(--gold);border-radius:14px;
+      padding:18px 22px;box-shadow:var(--shadow);margin-bottom:18px;
+    }
+    .opening__count{text-align:center;min-width:130px}
+    .opening__num{font-family:var(--serif);font-size:3.6rem;line-height:.95;font-weight:700;color:var(--green);font-variant-numeric:tabular-nums}
+    .opening__unit{font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:.8rem;color:#8a6a2c}
+    .opening__title{font-family:var(--serif);font-size:1.45rem;font-weight:700;color:#183b30;line-height:1.2}
+    .opening__sub{color:var(--muted);font-size:.92rem;margin:.2rem 0 .7rem}
+    .courses{display:flex;flex-wrap:wrap;gap:6px}
+    .course{display:inline-flex;align-items:center;gap:6px;padding:.3rem .7rem;border-radius:999px;background:#fffdf8;border:1px solid rgba(199,163,91,.5);font-size:.88rem}
+    .course b{color:#183b30}
+    .course .dot{width:8px;height:8px;border-radius:50%;background:#c9bfa9}
+    .course.known .dot{background:var(--gold)}
+    .course.open .dot{background:var(--under)}
+    .course.confirmed .dot{background:var(--green2)}
+    .seasons{display:flex;gap:6px}
+    .seasons button{
+      width:auto;margin:0;padding:.25rem .75rem;border-radius:999px;font-weight:700;font-size:.85rem;
+      background:transparent;color:#efe8d6;border:1px solid rgba(240,216,162,.5);
+    }
+    .seasons button[aria-pressed="true"]{background:var(--gold);color:#1b2a22;border-color:var(--gold)}
+    .hero-band__left{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+    @media (max-width:720px){
+      .opening{grid-template-columns:1fr;text-align:center;padding:16px 14px;gap:10px}
+      .opening__num{font-size:3rem}
+      .courses{justify-content:center}
+    }
+
     /* ---------- Nøkkeltall ---------- */
     .stats{
       display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;
@@ -267,7 +298,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="ACEL CUP">
   <link rel="stylesheet" href="assets/cup.css">
-  <script src="assets/cup.js" defer></script>
+  <script src="assets/cup.js"></script>
 </head>
 <body>
   <header class="cup-header">
@@ -298,12 +329,17 @@
       <img src="assets/herobilde.jpg" alt="ACEL CUP – skilt og resultattavle på golfbanen" width="1024" height="396" fetchpriority="high">
     </div>
     <div class="hero-band">
-      <div class="hero-band__title" id="seasonTitle">Sesong</div>
+      <div class="hero-band__left">
+        <div class="hero-band__title" id="seasonTitle">Sesong</div>
+        <div class="seasons" id="seasonChips" role="group" aria-label="Velg sesong"></div>
+      </div>
       <div class="hero-band__facts" id="seasonFacts">Laster resultater …</div>
     </div>
 
     <div class="wrap">
       <div id="loadError" class="error" hidden>Klarte ikke å hente resultater akkurat nå. Prøv å laste siden på nytt.</div>
+
+      <section class="opening" id="opening" hidden aria-live="polite"></section>
 
       <section class="stats" aria-label="Nøkkeltall" id="stats">
         <div class="stat"><div class="stat__label">Leder sammenlagt</div><div class="stat__value">…</div></div>
@@ -415,8 +451,11 @@
     const playerUrl = id => `spiller.html?id=${encodeURIComponent(id)}`;
 
     const ui = { month: null, monthExpanded: false, seasonExpanded: false, latestShown: 6 };
+    let RAW_ROUNDS = [];
     let ALL_ROUNDS = [];
     let ALL_PLAYERS = [];
+    let CFG = null;
+    let SEASON = null;
 
     /* ---------- Hjelpefunksjoner ---------- */
     function currentMonthKey(){
@@ -598,8 +637,10 @@
     }
 
     function renderHeader(rounds, players, events){
-      const year = (rounds[0]?.date || currentMonthKey()).slice(0,4);
-      $('seasonTitle').textContent = `Sesong ${year}`;
+      const finished = CFG && SEASON < Number(CFG.sesong);
+      $('seasonTitle').textContent = finished ? `Sluttresultat ${SEASON}` : `Sesong ${SEASON}`;
+      $('seasonChips').innerHTML = CUP.seasonYears(RAW_ROUNDS, CFG)
+        .map(y => `<button type="button" data-year="${y}" aria-pressed="${y === SEASON}">${y}</button>`).join('');
       const activePlayers = new Set(rounds.map(r => r.player_id)).size;
       $('seasonFacts').innerHTML = `
         <span><b>${rounds.length}</b> runder</span>
@@ -617,6 +658,7 @@
     function renderStats(rounds, season, events){
       const leader = season[0];
       const monthRows = ui.month ? getBestRoundsPerPlayerForMonth(rounds, ui.month) : [];
+      // (rounds er allerede filtrert til valgt sesong)
       const monthLeader = monthRows[0];
       const best = [...rounds].sort(compareMonthlyRounds)[0];
       const birdies = events.filter(e => e.type === 'Birdie').length;
@@ -635,7 +677,7 @@
     function renderMonthChips(){
       const keys = monthKeysWithRounds();
       const current = currentMonthKey();
-      if(!keys.includes(current)) keys.push(current);
+      if(String(SEASON) === current.slice(0,4) && !keys.includes(current)) keys.push(current);
       keys.sort();
 
       $('monthChips').innerHTML = keys.map(key => `
@@ -648,10 +690,16 @@
     }
 
     function renderMonth(){
+      if(!ui.month){
+        $('monthNotice').innerHTML = '';
+        $('monthList').innerHTML = `<li class="empty">Ingen runder i sesong ${SEASON} ennå. Leaderboardet fylles opp når banene åpner.</li>`;
+        $('monthMore').hidden = true;
+        return;
+      }
       const rows = getBestRoundsPerPlayerForMonth(ALL_ROUNDS, ui.month);
       const current = currentMonthKey();
 
-      $('monthNotice').innerHTML = ui.month !== current && !ALL_ROUNDS.some(r => r.month_key === current)
+      $('monthNotice').innerHTML = String(SEASON) === current.slice(0,4) && ui.month !== current && !ALL_ROUNDS.some(r => r.month_key === current)
         ? `<p class="notice">Ingen runder registrert i ${formatMonthKey(current).toLowerCase()} ennå – viser ${formatMonthKey(ui.month).toLowerCase()}.</p>`
         : '';
 
@@ -806,7 +854,64 @@
         : `<div class="empty">Ingen påmeldte deltakere ennå.</div>`;
     }
 
+    const MONTHS_LC = MONTH_NAMES.map(m => m.toLowerCase());
+    function longDate(iso){
+      const [y, m, d] = iso.split('-').map(Number);
+      return `${d}. ${MONTHS_LC[m-1]} ${y}`;
+    }
+
+    function renderOpening(){
+      const box = $('opening');
+      const courses = (CFG?.baner || []).map(c => ({ ...c, days: CUP.daysUntil(c.apning) }));
+      const upcoming = courses.filter(c => c.days !== null && c.days > 0).sort((a,b) => a.days - b.days);
+      const seasonStart = CFG?.sesongstart ? CUP.daysUntil(CFG.sesongstart) : null;
+      const anyOpen = courses.some(c => c.days !== null && c.days <= 0);
+
+      if(!courses.length || (anyOpen && !(seasonStart > 0))){ box.hidden = true; return; }
+
+      const next = upcoming[0];
+      const statusWord = c => c.status === 'bekreftet' ? '' : ' (estimert)';
+      const chip = c => {
+        let cls = 'course', txt;
+        if(c.days === null){ txt = 'dato ikke klar'; }
+        else if(c.days <= 0){ cls += ' open'; txt = 'åpen'; }
+        else { cls += c.status === 'bekreftet' ? ' known confirmed' : ' known'; txt = `${longDate(c.apning).replace(/ \d{4}$/, '')}${c.status === 'bekreftet' ? '' : ' (est.)'}`; }
+        const name = esc(c.bane.replace(' GK', ''));
+        const inner = `<span class="dot"></span><b>${name}</b> ${txt}`;
+        return c.lenke ? `<a class="${cls}" href="${esc(c.lenke)}" rel="noopener" style="text-decoration:none;color:inherit">${inner}</a>` : `<span class="${cls}">${inner}</span>`;
+      };
+
+      box.innerHTML = next ? `
+        <div class="opening__count">
+          <div class="opening__num">${next.days}</div>
+          <div class="opening__unit">${next.days === 1 ? 'dag igjen' : 'dager igjen'}</div>
+        </div>
+        <div>
+          <div class="opening__title">${esc(next.bane)} åpner ${longDate(next.apning)}${statusWord(next)}</div>
+          <p class="opening__sub">Sesong ${esc(CFG.sesong)} i ACEL CUP starter når banene åpner. Datoene oppdateres når klubbene melder dem.</p>
+          <div class="courses">${courses.map(chip).join('')}</div>
+        </div>` : `
+        <div style="grid-column:1/-1">
+          <div class="opening__title">Sesong ${esc(CFG.sesong)} nærmer seg</div>
+          <p class="opening__sub">Åpningsdatoene legges ut her så snart klubbene melder dem.</p>
+          <div class="courses">${courses.map(chip).join('')}</div>
+        </div>`;
+      box.hidden = false;
+    }
+
+    function applySeason(){
+      ALL_ROUNDS = RAW_ROUNDS.filter(r => CUP.yearOf(r) === SEASON);
+      const keys = monthKeysWithRounds();
+      const current = currentMonthKey();
+      ui.month = String(SEASON) === current.slice(0,4) && (keys.includes(current) || !keys.length)
+        ? current
+        : (keys[keys.length - 1] || null);
+      ui.monthExpanded = false;
+      ui.latestShown = 6;
+    }
+
     function renderAll(){
+      renderOpening();
       const events = flattenHoleEvents(ALL_ROUNDS);
       const season = getSeasonLeaderboard(ALL_ROUNDS);
       renderHeader(ALL_ROUNDS, ALL_PLAYERS, events);
@@ -814,6 +919,7 @@
       renderMonthChips();
       renderMonth();
       renderSeason(season);
+      $('winnersTitle').textContent = SEASON < Number(CFG?.sesong) ? `Månedsvinnere ${SEASON}` : 'Månedsvinnere';
       renderWinners(ALL_ROUNDS);
       renderHighlights(events);
       renderLatest(ALL_ROUNDS);
@@ -830,28 +936,35 @@
       renderMonth();
       renderStats(ALL_ROUNDS, getSeasonLeaderboard(ALL_ROUNDS), flattenHoleEvents(ALL_ROUNDS));
     });
+    $('seasonChips').addEventListener('click', e => {
+      const b = e.target.closest('[data-year]');
+      if(!b) return;
+      SEASON = Number(b.dataset.year);
+      applySeason();
+      renderAll();
+    });
     $('monthMore').addEventListener('click', () => { ui.monthExpanded = !ui.monthExpanded; renderMonth(); });
     $('seasonMore').addEventListener('click', () => { ui.seasonExpanded = !ui.seasonExpanded; renderSeason(getSeasonLeaderboard(ALL_ROUNDS)); });
     $('latestMore').addEventListener('click', () => { ui.latestShown += 10; renderLatest(ALL_ROUNDS); });
 
     async function init(){
-      const [{ data: rounds, error: roundsError }, { data: players, error: playersError }] = await Promise.all([
+      const [{ data: rounds, error: roundsError }, { data: players, error: playersError }, cfg] = await Promise.all([
         supabaseClient.from('rounds').select('*').order('date', { ascending:false }),
-        supabaseClient.from('players').select('*').order('name', { ascending:true })
+        supabaseClient.from('players').select('*').order('name', { ascending:true }),
+        CUP.loadSeasonConfig()
       ]);
+      CFG = cfg;
 
       if(roundsError) console.error('Kunne ikke hente runder:', roundsError);
       if(playersError) console.error('Kunne ikke hente spillere:', playersError);
       $('loadError').hidden = !(roundsError && playersError);
 
-      ALL_ROUNDS = rounds || [];
+      RAW_ROUNDS = rounds || [];
       ALL_PLAYERS = players || [];
 
-      // Vis inneværende måned, eller siste måned med runder hvis det ikke er spilt noe ennå denne måneden.
-      const keys = monthKeysWithRounds();
-      const current = currentMonthKey();
-      ui.month = keys.includes(current) || !keys.length ? current : keys[keys.length - 1];
-
+      // Sesong: inneværende hvis den har runder, ellers siste sesong med runder (f.eks. sluttresultatet fra i fjor).
+      SEASON = CUP.pickSeason(RAW_ROUNDS, CFG);
+      applySeason();
       renderAll();
     }
 

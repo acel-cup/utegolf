@@ -15,6 +15,12 @@ Statisk nettside på GitHub Pages med Supabase som database og innlogging.
 
 Menyen og footeren står i hver HTML-fil. Endres menyen, må den endres i alle filene.
 
+## Sesong og baneåpning
+`data/baneapning.json` styrer hvilken sesong som er den gjeldende (`sesong`) og nedtellingen på forsiden.
+For hver bane: `apning` (ÅÅÅÅ-MM-DD eller null), `status` (`ukjent`, `estimert` eller `bekreftet`), `kilde` og `lenke`.
+Forsiden, Eclectic og spillersiden viser gjeldende sesong når den har runder, ellers siste sesong med runder.
+Eldre sesonger kan velges med knappene, eller med `?sesong=2026` i adressen.
+
 ## Registrering av runde
 - Bane, tee, markør og handicap foreslås fra forrige runde.
 - Tastaturet hopper automatisk til neste hull når et antall slag er valgt. Tall 1–9 på tastaturet virker også på PC.

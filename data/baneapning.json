@@ -1,0 +1,20 @@
+{
+  "sesong": 2027,
+  "sesongstart": "2027-04-01",
+  "sesongslutt": "2027-10-31",
+  "sist_sjekket": "2026-12-14",
+  "baner": [
+    {
+      "bane": "Solnør GK",
+      "apning": "2027-04-24",
+      "status": "estimert",
+      "kilde": "Estimat fra ACEL CUP",
+      "lenke": "",
+      "oppdatert": "2026-12-14"
+    },
+    { "bane": "Giske GK", "apning": null, "status": "ukjent", "kilde": "", "lenke": "", "oppdatert": "2026-12-14" },
+    { "bane": "Volda GK", "apning": null, "status": "ukjent", "kilde": "", "lenke": "", "oppdatert": "2026-12-14" },
+    { "bane": "Sunnmøre GK", "apning": null, "status": "ukjent", "kilde": "", "lenke": "", "oppdatert": "2026-12-14" },
+    { "bane": "Rauma GK", "apning": null, "status": "ukjent", "kilde": "", "lenke": "", "oppdatert": "2026-12-14" }
+  ]
+}
